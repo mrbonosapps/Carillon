@@ -1,0 +1,2950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARILLON — Retro Analogue Music Trivia</title>
+    <!-- Tailwind CSS for responsive layout utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for synthesized retro analogue Carillon bell chimes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Retro & Analogue Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Press+Start+2P&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* ============================================================
+           RETRO ANALOGUE THEME & CUSTOM STYLES
+           ============================================================ */
+        :root {
+            --chassis-dark: #181412;
+            --chassis-mid: #26201c;
+            --chassis-light: #352d27;
+            --wood-trim: #4a2e1b;
+            --amber-glow: #f5a623;
+            --amber-dim: #9e6712;
+            --cream-crt: #f2e8cf;
+            --crt-screen: #121a16;
+            --crt-text: #a7f3d0;
+            --purple-lowkey: #9333ea;
+            --purple-neon: #c084fc;
+            --purple-deep: #3b0764;
+        }
+
+        body {
+            background-color: var(--chassis-dark);
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(147, 51, 234, 0.12), transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(245, 166, 35, 0.1), transparent 45%),
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px);
+            color: var(--cream-crt);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-pixel {
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .font-mono-retro {
+            font-family: 'Space Mono', monospace;
+        }
+
+        /* Retro Wooden & Brushed Metal Console Panel */
+        .analog-panel {
+            background: linear-gradient(180deg, #2a231f 0%, #1d1815 100%);
+            border: 3px solid #493b31;
+            box-shadow:
+                inset 0 2px 0 rgba(255, 240, 210, 0.08),
+                inset 0 -3px 8px rgba(0, 0, 0, 0.6),
+                0 10px 25px rgba(0, 0, 0, 0.55);
+            border-radius: 16px;
+        }
+
+        /* CRT Screen Display */
+        .crt-display {
+            background: radial-gradient(circle at 50% 35%, #1c2822 0%, #0d1411 100%);
+            border: 4px solid #3c322b;
+            box-shadow:
+                inset 0 0 24px rgba(0, 0, 0, 0.9),
+                inset 0 0 8px rgba(167, 243, 208, 0.12),
+                0 2px 0 rgba(255, 255, 255, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .crt-display::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.18) 0px,
+                rgba(0, 0, 0, 0.18) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+        }
+
+        /* Tactile Retro Synth Buttons */
+        .btn-retro {
+            background: linear-gradient(180deg, #f5b942 0%, #d98a18 100%);
+            color: #1a1209;
+            border: 2px solid #ffda85;
+            box-shadow: 0 4px 0 #7c4906, 0 6px 12px rgba(0,0,0,0.45);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+            border-radius: 12px;
+        }
+        .btn-retro:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 0 #7c4906, 0 8px 16px rgba(0,0,0,0.5);
+        }
+        .btn-retro:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #7c4906, 0 2px 4px rgba(0,0,0,0.4);
+        }
+        .btn-retro:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-purple {
+            background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+            color: #ffffff;
+            border: 2px solid #d8b4fe;
+            box-shadow: 0 4px 0 #4c1d95, 0 6px 15px rgba(147, 51, 234, 0.4);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+            border-radius: 12px;
+        }
+        .btn-purple:hover:not(:disabled) {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+        .btn-purple:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #4c1d95;
+        }
+
+        .btn-chassis {
+            background: linear-gradient(180deg, #3c332d 0%, #27211d 100%);
+            color: #f2e8cf;
+            border: 2px solid #594b41;
+            box-shadow: 0 3px 0 #14100e;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease;
+            border-radius: 10px;
+        }
+        .btn-chassis:hover:not(:disabled) {
+            border-color: #f5a623;
+            transform: translateY(-1px);
+        }
+        .btn-chassis:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #14100e;
+        }
+
+        /* ============================================================
+           CARILLON KEYBOARD METER (KRILLION-INSPIRED VERTICAL TOWER)
+           ============================================================ */
+        .carillon-key {
+            position: relative;
+            transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.12);
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.18), 0 3px 0 rgba(0,0,0,0.5);
+        }
+
+        /* High on keyboard = Common / Popular (Less Points) */
+        .key-tier-common {
+            background: linear-gradient(90deg, #d6ccb8 0%, #f2e8cf 70%, #e0d3b8 100%);
+            color: #2c241d;
+        }
+        /* Mid-High = Fairly Known */
+        .key-tier-mid {
+            background: linear-gradient(90deg, #d97706 0%, #f59e0b 75%, #b45309 100%);
+            color: #1f1305;
+        }
+        /* Mid-Low = Deep Cut */
+        .key-tier-deep {
+            background: linear-gradient(90deg, #4f46e5 0%, #6366f1 75%, #3730a3 100%);
+            color: #f5f3ff;
+        }
+        /* Bottom of keyboard = LOW-KEY Purple (Most Points!) */
+        .key-tier-lowkey {
+            background: linear-gradient(90deg, #6b21a8 0%, #9333ea 65%, #a855f7 100%);
+            color: #ffffff;
+            border-color: rgba(216, 180, 254, 0.55);
+        }
+
+        /* Active scanning pulse during chime descent */
+        .carillon-key.key-scanning {
+            transform: scale(1.04) translateX(-4px);
+            filter: brightness(1.35);
+            box-shadow: 0 0 18px rgba(245, 166, 35, 0.85);
+            z-index: 10;
+        }
+
+        /* Landed final answer key */
+        .carillon-key.key-landed {
+            transform: scale(1.06) translateX(-6px);
+            border-color: #ffffff;
+            box-shadow: 0 0 24px rgba(192, 132, 252, 0.95), inset 0 0 12px rgba(255,255,255,0.4);
+            z-index: 20;
+            animation: keyPulse 1.1s ease-in-out infinite;
+        }
+
+        @keyframes keyPulse {
+            0%, 100% { filter: brightness(1.15); }
+            50% { filter: brightness(1.45); }
+        }
+
+        /* ============================================================
+           16-BIT MUSICAL NOTE MASCOT ANIMATIONS
+           ============================================================ */
+        .pixel-art {
+            image-rendering: pixelated;
+            shape-rendering: crispEdges;
+        }
+
+        @keyframes mascotBounce {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(-2deg); }
+        }
+        @keyframes mascotCelebrate {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            25% { transform: translateY(-14px) scale(1.08) rotate(-6deg); }
+            50% { transform: translateY(-4px) scale(1.04) rotate(6deg); }
+            75% { transform: translateY(-12px) scale(1.08) rotate(-4deg); }
+        }
+        @keyframes mascotShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px) rotate(-5deg); }
+            40% { transform: translateX(6px) rotate(5deg); }
+            60% { transform: translateX(-5px) rotate(-3deg); }
+            80% { transform: translateX(5px) rotate(3deg); }
+        }
+
+        .mascot-idle {
+            animation: mascotBounce 1.2s steps(4, end) infinite;
+        }
+        .mascot-celebrate {
+            animation: mascotCelebrate 0.65s steps(6, end) infinite;
+        }
+        .mascot-wrong {
+            animation: mascotShake 0.45s steps(4, end) 2;
+        }
+
+        /* Musical Staff Background for Leaderboard */
+        .staff-lines {
+            background-image: repeating-linear-gradient(
+                180deg,
+                transparent 0px,
+                transparent 11px,
+                rgba(242, 232, 207, 0.08) 11px,
+                rgba(242, 232, 207, 0.08) 12px
+            );
+        }
+
+        /* Retro Analogue Running High-Scorers Ticker Banner */
+        .ticker-wrap {
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(90deg, #160c24 0%, #120f0d 20%, #120f0d 80%, #160c24 100%);
+            border-bottom: 2px solid #493b31;
+        }
+        .ticker-track {
+            display: flex;
+            width: max-content;
+            animation: tickerScroll 32s linear infinite;
+        }
+        .ticker-wrap:hover .ticker-track {
+            animation-play-state: paused;
+        }
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #181412;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #493b31;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9333ea;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen selection:bg-purple-600 selection:text-white">
+
+    <!-- ============================================================
+         CUSTOM TOAST / MESSAGE NOTIFICATION (NO ALERT/CONFIRM)
+         ============================================================ -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full px-2"></div>
+
+    <!-- ============================================================
+         TOP RUNNING HIGH-SCORERS TICKER BANNER
+         ============================================================ -->
+    <div
+        id="high-score-banner"
+        onclick="app.openLeaderboard()"
+        title="Click to view full Musical Leaderboard"
+        class="ticker-wrap w-full cursor-pointer select-none z-40"
+    >
+        <div class="flex items-center">
+            <!-- Fixed Retro Badge on Left -->
+            <div class="shrink-0 bg-purple-900/95 border-r-2 border-amber-400/60 px-3 py-1.5 z-10 flex items-center gap-1.5 shadow-md">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span class="font-pixel text-[9px] sm:text-[10px] text-amber-300 tracking-wider">TOP SCORERS</span>
+            </div>
+            <!-- Scrolling Marquee Track -->
+            <div class="overflow-hidden flex-1 py-1.5">
+                <div id="ticker-track" class="ticker-track font-mono-retro text-xs text-amber-100 whitespace-nowrap">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         TOP ANALOGUE HEADER BAR
+         ============================================================ -->
+    <header class="w-full border-b-4 border-[#3e3128] bg-[#1e1916]/95 backdrop-blur sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Retro Indicator -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="app.goHomeIfLoggedIn()" title="Return to Mode Select">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-amber-500 p-0.5 shadow-lg flex items-center justify-center">
+                    <div class="w-full h-full bg-[#1a1513] rounded-[10px] flex items-center justify-center">
+                        <!-- Mini 16-bit Bell Icon -->
+                        <svg width="22" height="22" viewBox="0 0 12 12" class="pixel-art">
+                            <rect x="5" y="1" width="2" height="1" fill="#f5a623"/>
+                            <rect x="4" y="2" width="4" height="1" fill="#f5a623"/>
+                            <rect x="3" y="3" width="6" height="4" fill="#c084fc"/>
+                            <rect x="2" y="7" width="8" height="2" fill="#9333ea"/>
+                            <rect x="5" y="9" width="2" height="2" fill="#f5a623"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="font-pixel text-base sm:text-lg tracking-wider text-amber-400 leading-none">CARILLON</h1>
+                    <p class="font-mono-retro text-[10px] sm:text-xs text-purple-300 tracking-widest uppercase mt-1">Low-Key Music Trivia</p>
+                </div>
+            </div>
+
+            <!-- Player Status & Controls -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <!-- Logged-in Student Pill -->
+                <div id="header-user-badge" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-[#120f0d] border border-[#493b31]">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <div class="leading-tight">
+                        <div id="header-username" class="font-mono-retro text-xs font-bold text-amber-300">---</div>
+                        <div id="header-college" class="text-[10px] text-stone-400">College Pass</div>
+                    </div>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button id="btn-mute" onclick="app.toggleMute()" class="btn-chassis px-3 py-2 text-xs font-mono-retro flex items-center gap-1.5" aria-label="Toggle Sound">
+                    <span id="mute-icon">🔊</span>
+                    <span class="hidden sm:inline" id="mute-label">CHIMES ON</span>
+                </button>
+
+                <!-- Leaderboard Button -->
+                <button onclick="app.openLeaderboard()" class="btn-purple px-3 py-2 text-xs font-mono-retro font-bold flex items-center gap-1.5">
+                    <span>𝄞</span>
+                    <span>LEADERBOARD</span>
+                </button>
+
+                <!-- Menu / Switch Mode Button (Visible during gameplay) -->
+                <button id="btn-menu" onclick="app.showModeSelect()" class="hidden btn-chassis px-3 py-2 text-xs font-mono-retro">
+                    MENU
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================
+         MAIN APPLICATION CONTAINER
+         ============================================================ -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8 flex flex-col justify-center">
+
+        <!-- ========================================================
+             VIEW 1: COLLEGE ACCOUNT LOGIN & ANONYMOUS HANDLE GENERATOR
+             ======================================================== -->
+        <section id="view-login" class="max-w-xl mx-auto w-full">
+            <div class="analog-panel p-5 sm:p-8 relative overflow-hidden">
+                <!-- Decorative Analog Screws -->
+                <div class="absolute top-3 left-3 w-2.5 h-2.5 rounded-full bg-[#493b31] border border-black/50"></div>
+                <div class="absolute top-3 right-3 w-2.5 h-2.5 rounded-full bg-[#493b31] border border-black/50"></div>
+                <div class="absolute bottom-3 left-3 w-2.5 h-2.5 rounded-full bg-[#493b31] border border-black/50"></div>
+                <div class="absolute bottom-3 right-3 w-2.5 h-2.5 rounded-full bg-[#493b31] border border-black/50"></div>
+
+                <div class="flex flex-col items-center text-center mb-6">
+                    <!-- 16-Bit Mascot Intro Container -->
+                    <div id="login-mascot-slot" class="mb-3"></div>
+                    <span class="font-mono-retro text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-purple-950/80 border border-purple-500/40 text-purple-300 mb-3">
+                        College Edition • GitHub Ready
+                    </span>
+                    <h2 class="font-pixel text-lg sm:text-xl text-amber-300 leading-relaxed">WELCOME TO CARILLON</h2>
+                    <p class="text-sm text-stone-300 mt-2 max-w-md">
+                        Aim for the <span class="text-purple-400 font-bold">LOW-KEY</span> purple keys! The less obvious your correct music answer, the lower it chimes on the Carillon keyboard—and the more points you score.
+                    </p>
+                </div>
+
+                <!-- College Account Login Form -->
+                <form id="login-form" onsubmit="app.handleCollegeLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="college-email" class="block font-mono-retro text-xs uppercase text-amber-300 mb-1.5">
+                            College Account Email
+                        </label>
+                        <input
+                            id="college-email"
+                            type="email"
+                            required
+                            placeholder="student@music.edu"
+                            class="w-full px-4 py-3 rounded-xl bg-[#120f0d] border-2 border-[#493b31] focus:border-purple-500 focus:outline-none font-mono-retro text-sm text-amber-100 placeholder-stone-500"
+                        />
+                        <p class="text-[11px] text-stone-400 mt-1.5">
+                            Use your <span class="text-stone-200 font-mono-retro">.edu</span>, <span class="text-stone-200 font-mono-retro">.ac</span>, or college email. Real names are never shown on the scoreboard.
+                        </p>
+                    </div>
+
+                    <!-- System-Generated Anonymous Username Preview -->
+                    <div class="crt-display rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="text-center sm:text-left">
+                            <div class="font-mono-retro text-[10px] uppercase tracking-widest text-emerald-400/80">
+                                System-Assigned Stage Handle
+                            </div>
+                            <div id="generated-handle-preview" class="font-pixel text-xs sm:text-sm text-amber-300 mt-1 tracking-wide">
+                                LOADING...
+                            </div>
+                        </div>
+                        <button type="button" onclick="app.rerollHandle()" class="btn-chassis px-3 py-2 text-xs font-mono-retro whitespace-nowrap">
+                            🎲 NEW HANDLE
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                        <button type="submit" class="btn-retro flex-1 py-3.5 px-5 font-pixel text-xs sm:text-sm">
+                            SIGN IN WITH COLLEGE ID
+                        </button>
+                        <button type="button" onclick="app.quickDemoLogin()" class="btn-chassis py-3.5 px-4 font-mono-retro text-xs text-purple-300">
+                            DEMO STUDENT
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             VIEW 2: MODE & STUDIO SELECTOR (DAILY 10 + 4 STUDIOS)
+             ======================================================== -->
+        <section id="view-menu" class="hidden space-y-6">
+            <!-- Hero Banner: Daily 10 Challenge (1 Play Per Day, Mix of All Studios) -->
+            <div class="analog-panel p-5 sm:p-7 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-5">
+                    <div id="menu-mascot-slot" class="shrink-0"></div>
+                    <div>
+                        <div class="font-mono-retro text-xs text-purple-300 uppercase tracking-widest">
+                            Logged in as <span id="menu-handle" class="text-amber-300 font-bold">---</span>
+                        </div>
+                        <h2 class="font-pixel text-base sm:text-xl text-cream-crt mt-1.5">SELECT YOUR STUDIO</h2>
+                        <p class="text-xs sm:text-sm text-stone-300 mt-2 max-w-lg">
+                            Play the <strong class="text-purple-300">Daily 10</strong> for a fresh mix across all four studios (limited to <strong>1 play per day</strong>), or jump into any studio below for endless fresh rounds.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex flex-col items-stretch sm:items-end gap-2 w-full md:w-auto">
+                    <button id="btn-play-daily" onclick="app.startDailyGame()" class="btn-purple py-4 px-6 font-pixel text-xs sm:text-sm flex items-center justify-center gap-2">
+                        <span id="daily-btn-icon">★</span>
+                        <span id="daily-btn-text">PLAY DAILY (10 Qs)</span>
+                    </button>
+                    <span id="daily-date-label" class="font-mono-retro text-[11px] text-stone-400 text-center md:text-right"></span>
+                </div>
+            </div>
+
+            <!-- Four Dedicated Studios Selector -->
+            <div class="analog-panel p-5 sm:p-7 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e3128] pb-3">
+                    <div>
+                        <h3 class="font-pixel text-xs sm:text-sm text-amber-300">CHOOSE A STUDIO</h3>
+                        <p class="text-xs text-stone-400 mt-1">Fresh, unplayed questions are dealt every time you restart a studio session.</p>
+                    </div>
+                    <span class="font-mono-retro text-xs px-3 py-1 rounded-lg bg-[#14100e] border border-[#493b31] text-emerald-300">
+                        <span id="matching-q-count">0</span> Fresh Prompts Ready
+                    </span>
+                </div>
+
+                <!-- 4 Studio Mode Cards -->
+                <div id="studio-tabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <button type="button" onclick="app.selectStudio('genres')" data-studio="genres" class="studio-card text-left p-4 rounded-xl border-2 transition-all">
+                        <div class="text-xl mb-1.5">🎸</div>
+                        <div class="font-pixel text-[10px] sm:text-xs text-amber-300 leading-snug">MUSIC GENRES STUDIO</div>
+                        <p class="font-mono-retro text-[11px] text-stone-400 mt-1.5">Rock, Metal, Hip-Hop, Pop, Jazz & Electronic.</p>
+                    </button>
+                    <button type="button" onclick="app.selectStudio('decades')" data-studio="decades" class="studio-card text-left p-4 rounded-xl border-2 transition-all">
+                        <div class="text-xl mb-1.5">📼</div>
+                        <div class="font-pixel text-[10px] sm:text-xs text-amber-300 leading-snug">MUSIC DECADES STUDIO</div>
+                        <p class="font-mono-retro text-[11px] text-stone-400 mt-1.5">Time-travel from the 50's through the 2020's.</p>
+                    </button>
+                    <button type="button" onclick="app.selectStudio('gamers')" data-studio="gamers" class="studio-card text-left p-4 rounded-xl border-2 transition-all">
+                        <div class="text-xl mb-1.5">🕹️</div>
+                        <div class="font-pixel text-[10px] sm:text-xs text-purple-300 leading-snug">GAMERS STUDIO</div>
+                        <p class="font-mono-retro text-[11px] text-stone-400 mt-1.5">Video game composers, retro chips & iconic OSTs.</p>
+                    </button>
+                    <button type="button" onclick="app.selectStudio('movies')" data-studio="movies" class="studio-card text-left p-4 rounded-xl border-2 transition-all">
+                        <div class="text-xl mb-1.5">🎬</div>
+                        <div class="font-pixel text-[10px] sm:text-xs text-purple-300 leading-snug">MOVIE STUDIO</div>
+                        <p class="font-mono-retro text-[11px] text-stone-400 mt-1.5">Film scores, movie musicals & cinema soundtracks.</p>
+                    </button>
+                </div>
+
+                <!-- Dynamic Studio Configuration Panel -->
+                <div id="studio-config-panel" class="bg-[#15110f] border border-[#3e3128] rounded-xl p-4 sm:p-5 space-y-4">
+                    <!-- Genre Filter (Visible for Music Genres Studio) -->
+                    <div id="panel-genres" class="space-y-2.5">
+                        <label class="block font-mono-retro text-xs uppercase tracking-wider text-stone-300">
+                            Select a Music Genre
+                        </label>
+                        <div id="genre-selector" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Era Filter (Visible for Music Decades Studio) -->
+                    <div id="panel-decades" class="hidden space-y-2.5">
+                        <label class="block font-mono-retro text-xs uppercase tracking-wider text-stone-300">
+                            Select a Musical Decade
+                        </label>
+                        <div id="era-selector" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Gamers Studio Info (Visible for Gamers Studio) -->
+                    <div id="panel-gamers" class="hidden space-y-2">
+                        <div class="font-mono-retro text-xs uppercase tracking-wider text-purple-300">
+                            🕹️ Gamers Studio Deck
+                        </div>
+                        <p class="font-mono-retro text-xs text-stone-300 leading-relaxed">
+                            Test your knowledge of legendary video game composers, 8-bit/16-bit chiptunes, RPG epics, indie soundtracks, and rhythm games. Aim for deep-cut OSTs to hit the purple Low-Key bells!
+                        </p>
+                    </div>
+
+                    <!-- Movie Studio Info (Visible for Movie Studio) -->
+                    <div id="panel-movies" class="hidden space-y-2">
+                        <div class="font-mono-retro text-xs uppercase tracking-wider text-purple-300">
+                            🎬 Movie Studio Deck
+                        </div>
+                        <p class="font-mono-retro text-xs text-stone-300 leading-relaxed">
+                            From John Williams and Ennio Morricone to iconic sci-fi scores, animated classics, movie musicals, and Bond themes. Go beyond the blockbuster obvious to strike purple Low-Key points!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Launch Active Studio Button -->
+                <div class="pt-1 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-xs font-mono-retro text-stone-400">
+                        Active Studio: <span id="active-filter-summary" class="text-amber-300 font-bold">Music Genres Studio • All Genres</span>
+                    </div>
+                    <button id="btn-launch-studio" onclick="app.startStudioGame()" class="btn-retro w-full sm:w-auto py-3.5 px-7 font-pixel text-xs">
+                        LAUNCH STUDIO ▶
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live On-Screen Musical Leaderboard Preview -->
+            <div id="inline-leaderboard-panel" class="analog-panel p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e3128] pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl text-purple-400">𝄞</span>
+                        <div>
+                            <h3 class="font-pixel text-xs sm:text-sm text-purple-300">TODAY'S MUSICAL LEADERBOARD</h3>
+                            <p class="font-mono-retro text-[11px] text-stone-400 mt-0.5">Top Daily 10 high scorers across participating colleges</p>
+                        </div>
+                    </div>
+                    <button onclick="app.openLeaderboard()" class="btn-chassis px-3 py-2 font-mono-retro text-xs text-amber-300">
+                        FULL CHARTS ↗
+                    </button>
+                </div>
+                <div id="inline-leaderboard-list" class="staff-lines space-y-2">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             VIEW 3: MAIN GAMEPLAY SCREEN (KRILLION-INSPIRED LAYOUT)
+             ======================================================== -->
+        <section id="view-game" class="hidden space-y-5">
+            <!-- Top Analogue HUD Bar -->
+            <div class="analog-panel px-4 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 items-center">
+                <div class="bg-[#120f0d] border border-[#3e3128] rounded-xl px-3 py-2">
+                    <div class="font-mono-retro text-[10px] uppercase text-stone-400">Mode</div>
+                    <div id="hud-mode" class="font-pixel text-[10px] sm:text-xs text-purple-300 truncate mt-0.5">DAILY 10</div>
+                </div>
+                <div class="bg-[#120f0d] border border-[#3e3128] rounded-xl px-3 py-2">
+                    <div class="font-mono-retro text-[10px] uppercase text-stone-400">Question</div>
+                    <div id="hud-progress" class="font-pixel text-xs text-amber-300 mt-0.5">1 / 10</div>
+                </div>
+                <div class="bg-[#120f0d] border border-[#3e3128] rounded-xl px-3 py-2">
+                    <div class="font-mono-retro text-[10px] uppercase text-stone-400">Score</div>
+                    <div id="hud-score" class="font-pixel text-xs text-emerald-300 mt-0.5">0</div>
+                </div>
+                <div class="bg-[#120f0d] border border-[#3e3128] rounded-xl px-3 py-2">
+                    <div class="font-mono-retro text-[10px] uppercase text-stone-400">Low-Key Hits</div>
+                    <div id="hud-lowkeys" class="font-pixel text-xs text-purple-400 mt-0.5">★ 0</div>
+                </div>
+            </div>
+
+            <!-- Two-Column Krillion-Style Console Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <!-- LEFT COLUMN: CRT Question Monitor, Mascot & Answer Deck -->
+                <div class="lg:col-span-7 space-y-4">
+                    <!-- CRT Question Monitor -->
+                    <div class="crt-display rounded-2xl p-5 sm:p-6 space-y-4">
+                        <!-- Metadata Badges & 20-Second Timer -->
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span id="q-era-badge" class="font-mono-retro text-[11px] font-bold px-2.5 py-1 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300">
+                                    ERA
+                                </span>
+                                <span id="q-genre-badge" class="font-mono-retro text-[11px] font-bold px-2.5 py-1 rounded-md bg-purple-500/20 border border-purple-400/50 text-purple-300">
+                                    GENRE
+                                </span>
+                                <span class="font-mono-retro text-[11px] text-emerald-300/80">
+                                    <span id="q-valid-count">0</span> valid answers
+                                </span>
+                            </div>
+
+                            <!-- 20-Second Countdown Badge -->
+                            <div id="timer-display" class="font-pixel text-xs px-2.5 py-1 rounded-md bg-[#0b110e] border border-emerald-500/50 text-emerald-300">
+                                ⏱ 20s
+                            </div>
+                        </div>
+
+                        <!-- 20-Second Countdown Progress Bar -->
+                        <div class="w-full h-2 rounded-full bg-[#090f0c] border border-[#2c3b33] overflow-hidden">
+                            <div id="timer-bar" class="h-full bg-emerald-400 transition-all duration-100 ease-linear" style="width: 100%;"></div>
+                        </div>
+
+                        <!-- Question Prompt -->
+                        <h2 id="question-text" class="font-mono-retro text-base sm:text-xl font-bold text-[#f2e8cf] leading-snug">
+                            Loading musical prompt...
+                        </h2>
+
+                        <!-- Optional Studio Hint Box -->
+                        <div id="question-hint-box" class="hidden rounded-xl bg-amber-950/50 border border-amber-500/40 px-3.5 py-2.5 font-mono-retro text-xs text-amber-200"></div>
+                    </div>
+
+                    <!-- 16-Bit Mascot Commentary Console -->
+                    <div class="analog-panel p-4 flex items-center gap-4">
+                        <div id="game-mascot-slot" class="shrink-0 bg-[#120f0d] border-2 border-[#3e3128] rounded-xl p-2 flex items-center justify-center"></div>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-pixel text-[9px] text-amber-400 uppercase tracking-wider mb-1">QUAVER • 16-BIT HOST</div>
+                            <p id="mascot-speech" class="font-mono-retro text-xs sm:text-sm text-stone-200 leading-relaxed">
+                                "Aim for the purple Low-Key register at the bottom of the keyboard!"
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Answer Input Deck -->
+                    <div id="answer-deck" class="analog-panel p-4 sm:p-5 space-y-3">
+                        <form onsubmit="app.submitAnswer(event)" class="flex flex-col sm:flex-row gap-3">
+                            <input
+                                id="answer-input"
+                                type="text"
+                                autocomplete="off"
+                                placeholder="Type an artist or band name..."
+                                class="flex-1 px-4 py-3.5 rounded-xl bg-[#120f0d] border-2 border-[#493b31] focus:border-purple-500 focus:outline-none font-mono-retro text-sm text-amber-100 placeholder-stone-500"
+                            />
+                            <button id="btn-submit-answer" type="submit" class="btn-retro px-6 py-3.5 font-pixel text-xs whitespace-nowrap">
+                                STRIKE BELL
+                            </button>
+                        </form>
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <button type="button" onclick="app.showHint()" class="btn-chassis px-3.5 py-2 font-mono-retro text-xs text-amber-300">
+                                💡 STUDIO HINT
+                            </button>
+                            <button type="button" onclick="app.skipQuestion()" class="btn-chassis px-3.5 py-2 font-mono-retro text-xs text-stone-300">
+                                PASS ⏭
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Post-Answer Result Card -->
+                    <div id="result-card" class="hidden analog-panel p-5 space-y-4 border-purple-500/60">
+                        <div class="flex items-start justify-between gap-4">
+                            <div>
+                                <span id="result-tier-badge" class="inline-block font-pixel text-[10px] px-2.5 py-1 rounded-md mb-1.5 bg-purple-600 text-white">
+                                    RESULT
+                                </span>
+                                <h3 id="result-answer-title" class="font-mono-retro text-base sm:text-lg font-bold text-[#f2e8cf]">---</h3>
+                                <p id="result-subtext" class="font-mono-retro text-xs text-stone-400 mt-0.5">---</p>
+                            </div>
+                            <div id="result-points" class="font-pixel text-xl sm:text-2xl text-purple-300 shrink-0">+0</div>
+                        </div>
+
+                        <!-- Educational Purple Low-Key Examples -->
+                        <div class="bg-[#120f0d] border border-[#3e3128] rounded-xl p-3.5 space-y-2">
+                            <div class="font-mono-retro text-[10px] uppercase tracking-wider text-purple-300">
+                                ★ Top Purple Low-Key Picks for This Prompt:
+                            </div>
+                            <div id="result-lowkey-examples" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <button id="btn-next-q" type="button" onclick="app.nextQuestion()" class="btn-purple w-full py-3.5 font-pixel text-xs">
+                            NEXT QUESTION ▶
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Vertical 10-Key Carillon Keyboard Meter -->
+                <div class="lg:col-span-5 analog-panel p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between border-b border-[#3e3128] pb-2.5">
+                        <div>
+                            <h3 class="font-pixel text-[11px] sm:text-xs text-amber-300">CARILLON KEYBOARD</h3>
+                            <p class="font-mono-retro text-[10px] text-stone-400 mt-0.5">Top = Popular (Less Pts) • Bottom = Purple Low-Key</p>
+                        </div>
+                        <span class="font-mono-retro text-[10px] px-2 py-1 rounded bg-purple-950 border border-purple-500/50 text-purple-300">
+                            10–100 PTS
+                        </span>
+                    </div>
+
+                    <!-- Vertical Carillon Keys Populated Dynamically by JS -->
+                    <div id="carillon-keyboard" class="space-y-1.5">
+                        <!-- Keys 1..10 injected by app.buildCarillonKeyboard() -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================
+             VIEW 4: SESSION SUMMARY / SCOREBOARD SUBMISSION
+             ======================================================== -->
+        <section id="view-summary" class="hidden max-w-2xl mx-auto w-full">
+            <div class="analog-panel p-6 sm:p-8 text-center space-y-6">
+                <div class="flex justify-center" id="summary-mascot-slot"></div>
+
+                <div>
+                    <span id="summary-mode-badge" class="font-mono-retro text-xs uppercase px-3 py-1 rounded-full bg-purple-950 text-purple-300 border border-purple-500/40">
+                        DAILY 10 COMPLETE
+                    </span>
+                    <h2 id="summary-rank-title" class="font-pixel text-lg sm:text-xl text-amber-300 mt-3">
+                        VIRTUOSO CAMPANOLOGIST
+                    </h2>
+                    <p id="summary-handle-line" class="font-mono-retro text-xs text-stone-300 mt-2">
+                        Recorded under anonymous handle
+                    </p>
+                </div>
+
+                <!-- Score Telemetry Grid -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="crt-display rounded-xl p-4">
+                        <div class="font-mono-retro text-[10px] uppercase text-stone-400">Final Score</div>
+                        <div id="summary-score" class="font-pixel text-lg sm:text-2xl text-emerald-300 mt-1">0</div>
+                    </div>
+                    <div class="crt-display rounded-xl p-4">
+                        <div class="font-mono-retro text-[10px] uppercase text-stone-400">Low-Key Hits</div>
+                        <div id="summary-lowkeys" class="font-pixel text-lg sm:text-2xl text-purple-400 mt-1">0</div>
+                    </div>
+                    <div class="crt-display rounded-xl p-4">
+                        <div class="font-mono-retro text-[10px] uppercase text-stone-400">Accuracy</div>
+                        <div id="summary-accuracy" class="font-pixel text-lg sm:text-2xl text-amber-300 mt-1">0%</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                    <button onclick="app.openLeaderboard()" class="btn-purple py-3.5 px-6 font-pixel text-xs">
+                        𝄞 VIEW MUSICAL LEADERBOARD
+                    </button>
+                    <button id="btn-play-fresh-round" onclick="app.playAgainInStudio()" class="btn-retro py-3.5 px-6 font-pixel text-xs">
+                        PLAY NEW ROUND ▶
+                    </button>
+                    <button onclick="app.showModeSelect()" class="btn-chassis py-3.5 px-6 font-pixel text-xs text-amber-300">
+                        CHOOSE STUDIO
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ============================================================
+         MUSICAL LEADERBOARD MODAL
+         ============================================================ -->
+    <div id="leaderboard-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="analog-panel max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden border-purple-500/50">
+            <!-- Modal Header -->
+            <div class="p-4 sm:p-5 border-b border-[#3e3128] flex items-center justify-between bg-[#1a1512]">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl text-purple-400">𝄞</span>
+                    <div>
+                        <h3 class="font-pixel text-xs sm:text-sm text-amber-300">MUSICAL LEADERBOARD</h3>
+                        <p class="font-mono-retro text-[11px] text-stone-400 mt-0.5">Anonymous College Stage Handles Only</p>
+                    </div>
+                </div>
+                <button onclick="app.closeLeaderboard()" class="btn-chassis px-3 py-1.5 font-mono-retro text-xs">✕ CLOSE</button>
+            </div>
+
+            <!-- Tabs: Daily Leaders vs All Access -->
+            <div class="flex border-b border-[#3e3128] bg-[#15110f] px-4 pt-3 gap-2">
+                <button id="tab-lb-daily" onclick="app.switchLeaderboardTab('daily')" class="px-4 py-2 font-mono-retro text-xs font-bold rounded-t-lg border-t-2 border-x-2 border-purple-500 bg-[#231d19] text-purple-300">
+                    ★ DAILY LEADERS (10 Qs)
+                </button>
+                <button id="tab-lb-all" onclick="app.switchLeaderboardTab('allAccess')" class="px-4 py-2 font-mono-retro text-xs font-bold rounded-t-lg border-t-2 border-x-2 border-transparent text-stone-400 hover:text-amber-300">
+                    ALL ACCESS CHARTS
+                </button>
+            </div>
+
+            <!-- Leaderboard Staff List -->
+            <div id="leaderboard-list" class="p-4 sm:p-5 overflow-y-auto staff-lines space-y-2.5 flex-1">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         GAME LOGIC, QUESTION BANK, SYNTH AUDIO & 16-BIT SPRITES
+         ============================================================ -->
+    <script>
+        /**
+         * ============================================================
+         * 1. 16-BIT PIXEL ART MUSICAL NOTE CHARACTER ("QUAVER")
+         * ============================================================
+         * Renders a crisp 16-bit musical note with eyes, waving arms,
+         * and tapping legs in multiple expressive emotional states.
+         */
+        function renderMascotSVG(mood = 'idle', size = 76) {
+            // Eye and mouth pixel configs based on mood
+            let leftEye = `<rect x="6" y="12" width="2" height="2" fill="#181412"/><rect x="6" y="12" width="1" height="1" fill="#ffffff"/>`;
+            let rightEye = `<rect x="10" y="12" width="2" height="2" fill="#181412"/><rect x="10" y="12" width="1" height="1" fill="#ffffff"/>`;
+            let mouth = `<rect x="8" y="15" width="2" height="1" fill="#181412"/>`;
+            let leftArm = `<rect x="2" y="13" width="2" height="1" fill="#f5a623"/><rect x="1" y="12" width="1" height="2" fill="#f5a623"/>`;
+            let rightArm = `<rect x="14" y="13" width="2" height="1" fill="#f5a623"/><rect x="16" y="12" width="1" height="2" fill="#f5a623"/>`;
+            let sparkles = '';
+            let bodyColor = '#c084fc'; // Retro purple-lavender note head
+            let bodyShade = '#9333ea';
+            let animClass = 'mascot-idle';
+
+            if (mood === 'celebrate') {
+                animClass = 'mascot-celebrate';
+                // Happy ^ ^ eyes & open smile + arms raised high + purple/gold sparkles
+                leftEye = `<rect x="6" y="12" width="2" height="1" fill="#181412"/>`;
+                rightEye = `<rect x="10" y="12" width="2" height="1" fill="#181412"/>`;
+                mouth = `<rect x="7" y="14" width="4" height="2" fill="#181412"/><rect x="8" y="15" width="2" height="1" fill="#f43f5e"/>`;
+                leftArm = `<rect x="2" y="10" width="2" height="1" fill="#f5a623"/><rect x="1" y="8" width="1" height="3" fill="#f5a623"/>`;
+                rightArm = `<rect x="14" y="10" width="2" height="1" fill="#f5a623"/><rect x="16" y="8" width="1" height="3" fill="#f5a623"/>`;
+                sparkles = `
+                    <rect x="1" y="3" width="2" height="2" fill="#f5a623"/>
+                    <rect x="18" y="5" width="2" height="2" fill="#e879f9"/>
+                    <rect x="4" y="1" width="1" height="1" fill="#ffffff"/>
+                `;
+            } else if (mood === 'wrong') {
+                animClass = 'mascot-wrong';
+                bodyColor = '#a8a29e';
+                bodyShade = '#78716c';
+                // Dizzy X X eyes & wavy frown
+                leftEye = `<rect x="6" y="12" width="1" height="1" fill="#181412"/><rect x="7" y="13" width="1" height="1" fill="#181412"/>`;
+                rightEye = `<rect x="10" y="12" width="1" height="1" fill="#181412"/><rect x="11" y="13" width="1" height="1" fill="#181412"/>`;
+                mouth = `<rect x="7" y="15" width="4" height="1" fill="#181412"/>`;
+                leftArm = `<rect x="2" y="14" width="2" height="1" fill="#f5a623"/><rect x="2" y="15" width="1" height="2" fill="#f5a623"/>`;
+                rightArm = `<rect x="14" y="14" width="2" height="1" fill="#f5a623"/><rect x="15" y="15" width="1" height="2" fill="#f5a623"/>`;
+                sparkles = `<rect x="15" y="9" width="1" height="2" fill="#38bdf8"/>`; // sweat drop
+            } else if (mood === 'common') {
+                // Polite smile for common answer
+                mouth = `<rect x="7" y="15" width="4" height="1" fill="#181412"/>`;
+            }
+
+            return `
+                <svg width="${size}" height="${size}" viewBox="0 0 20 22" class="pixel-art ${animClass}" aria-label="Quaver the 16-bit musical note mascot">
+                    ${sparkles}
+                    <!-- Eighth Note Stem & Flag -->
+                    <rect x="12" y="2" width="2" height="10" fill="#f5a623"/>
+                    <rect x="14" y="2" width="3" height="2" fill="#f5a623"/>
+                    <rect x="15" y="4" width="3" height="2" fill="#d97706"/>
+                    <rect x="16" y="6" width="2" height="2" fill="#b45309"/>
+
+                    <!-- Note Head Body (16-bit shaded oval) -->
+                    <rect x="5" y="9" width="8" height="9" fill="${bodyColor}"/>
+                    <rect x="4" y="10" width="10" height="7" fill="${bodyColor}"/>
+                    <!-- Highlight & Shadow -->
+                    <rect x="5" y="10" width="2" height="2" fill="#f3e8ff"/>
+                    <rect x="5" y="16" width="8" height="2" fill="${bodyShade}"/>
+                    <rect x="12" y="11" width="2" height="5" fill="${bodyShade}"/>
+
+                    <!-- Expressive Eyes & Mouth -->
+                    ${leftEye}
+                    ${rightEye}
+                    ${mouth}
+
+                    <!-- Animated Arms -->
+                    ${leftArm}
+                    ${rightArm}
+
+                    <!-- Little Pixel Legs & Shoes -->
+                    <rect x="6" y="18" width="2" height="2" fill="#f5a623"/>
+                    <rect x="10" y="18" width="2" height="2" fill="#f5a623"/>
+                    <rect x="5" y="20" width="3" height="2" fill="#38bdf8"/>
+                    <rect x="10" y="20" width="3" height="2" fill="#38bdf8"/>
+                </svg>
+            `;
+        }
+
+        /**
+         * ============================================================
+         * 2. RETRO ANALOGUE AUDIO ENGINE (TONE.JS CARILLON BELLS)
+         * ============================================================
+         */
+        const SoundEngine = {
+            muted: false,
+            initialized: false,
+            bellSynth: null,
+            bassSynth: null,
+
+            async init() {
+                if (this.initialized || typeof Tone === 'undefined') return;
+                try {
+                    await Tone.start();
+                    // Warm FM Carillon Bell Chime
+                    this.bellSynth = new Tone.PolySynth(Tone.FMSynth, {
+                        harmonicity: 3.01,
+                        modulationIndex: 10,
+                        envelope: { attack: 0.005, decay: 0.9, sustain: 0.05, release: 1.2 },
+                        modulationEnvelope: { attack: 0.005, decay: 0.3, sustain: 0, release: 0.3 }
+                    }).toDestination();
+                    this.bellSynth.volume.value = -10;
+
+                    // Warm analog low-key chord pad
+                    this.bassSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.02, decay: 0.5, sustain: 0.2, release: 1.0 }
+                    }).toDestination();
+                    this.bassSynth.volume.value = -12;
+
+                    this.initialized = true;
+                } catch (err) {
+                    console.warn('Audio init skipped:', err);
+                }
+            },
+
+            // Play a Carillon bell note corresponding to key index (0 = top/high pitch, 9 = bottom/deep purple pitch)
+            playKeyChime(keyIndex) {
+                if (this.muted) return;
+                this.init();
+                if (!this.bellSynth) return;
+                // Descending C-minor / Dorian bell scale from high C6 down to deep C4
+                const scale = ['C6', 'Bb5', 'A5', 'G5', 'F5', 'Eb5', 'D5', 'C5', 'G4', 'C4'];
+                const note = scale[Math.min(Math.max(keyIndex, 0), scale.length - 1)];
+                try {
+                    this.bellSynth.triggerAttackRelease(note, '8n');
+                } catch (e) {}
+            },
+
+            // Celebratory purple Low-Key chord
+            playLowKeyChord() {
+                if (this.muted) return;
+                this.init();
+                if (!this.bellSynth || !this.bassSynth) return;
+                try {
+                    const now = Tone.now();
+                    this.bellSynth.triggerAttackRelease(['C4', 'G4', 'D5', 'Eb5'], '2n', now);
+                    this.bassSynth.triggerAttackRelease(['C3', 'G3'], '2n', now + 0.05);
+                } catch (e) {}
+            },
+
+            // Wrong answer dull thud
+            playWrong() {
+                if (this.muted) return;
+                this.init();
+                if (!this.bassSynth) return;
+                try {
+                    const now = Tone.now();
+                    this.bassSynth.triggerAttackRelease('F#2', '8n', now);
+                    this.bassSynth.triggerAttackRelease('F2', '4n', now + 0.12);
+                } catch (e) {}
+            },
+
+            // Soft retro tick for the final 5 seconds of the countdown
+            playTick() {
+                if (this.muted) return;
+                this.init();
+                if (!this.bellSynth) return;
+                try {
+                    this.bellSynth.triggerAttackRelease('C6', '32n');
+                } catch (e) {}
+            }
+        };
+
+        /**
+         * ============================================================
+         * 3. SYSTEM-GENERATED ANONYMOUS MUSICAL HANDLES
+         * ============================================================
+         */
+        const HANDLE_ADJECTIVES = [
+            'ANALOG', 'VELVET', 'PURPLE', 'RETRO', 'STACCATO', 'CHROMATIC',
+            'SYNTH', 'VINYL', 'COBALT', 'LOFI', 'HARMONIC', 'SONIC',
+            'MELLOW', 'TREMOLO', 'BASSY', 'ELECTRIC', 'RUBATO', 'MODAL'
+        ];
+        const HANDLE_NOUNS = [
+            'QUAVER', 'FERMATA', 'OCTAVE', 'CARILLON', 'CADENCE', 'CHORD',
+            'ARPEGGIO', 'TIMBRE', 'TREBLE', 'LEGATO', 'TRITONE', 'GROOVE',
+            'REVERB', 'CHORUS', 'VIBRATO', 'BELL', 'STAFF', 'SYNTH'
+        ];
+
+        function generateAnonymousHandle() {
+            const adj = HANDLE_ADJECTIVES[Math.floor(Math.random() * HANDLE_ADJECTIVES.length)];
+            const noun = HANDLE_NOUNS[Math.floor(Math.random() * HANDLE_NOUNS.length)];
+            const num = String(Math.floor(10 + Math.random() * 89));
+            return `${adj}-${noun}-${num}`;
+        }
+
+        /**
+         * ============================================================
+         * 4. DYNAMIC MUSIC QUESTION BANK (ALL ERAS & GENRES)
+         * ============================================================
+         * Each answer has a `keyRank` from 1 (Top of keyboard = Most Common, 10 pts)
+         * down to 10 (Bottom Purple key = Least Obvious / LOW-KEY, 100 pts!).
+         */
+        const ERAS = ["All Eras", "50's", "60's", "70's", "80's", "90's", "2000's", "2010's", "2020's"];
+        const GENRES = ["All Genres", "Rock", "Metal", "Rap / Hip Hop", "Pop", "Jazz / Soul", "Electronic"];
+
+        const QUESTION_BANK = [
+            {
+                id: 'q1',
+                era: "50's",
+                genre: "Rock",
+                prompt: "Name a pioneering 1950s Rock & Roll artist or band.",
+                hint: "Think early Sun Records, Chess Records, or doo-wop pioneers.",
+                answers: [
+                    { name: "Elvis Presley", aliases: ["elvis"], keyRank: 1 },
+                    { name: "Chuck Berry", aliases: ["berry"], keyRank: 2 },
+                    { name: "Little Richard", aliases: ["richard penniman"], keyRank: 3 },
+                    { name: "Buddy Holly", aliases: ["buddy holly and the crickets", "the crickets"], keyRank: 4 },
+                    { name: "Jerry Lee Lewis", aliases: [], keyRank: 5 },
+                    { name: "Fats Domino", aliases: [], keyRank: 6 },
+                    { name: "Bill Haley & His Comets", aliases: ["bill haley", "the comets"], keyRank: 7 },
+                    { name: "Bo Diddley", aliases: [], keyRank: 8 },
+                    { name: "Gene Vincent", aliases: ["gene vincent and his blue caps"], keyRank: 9 },
+                    { name: "Sister Rosetta Tharpe", aliases: ["rosetta tharpe"], keyRank: 10 },
+                    { name: "Link Wray", aliases: [], keyRank: 10 },
+                    { name: "Eddie Cochran", aliases: [], keyRank: 9 }
+                ]
+            },
+            {
+                id: 'q2',
+                era: "50's",
+                genre: "Jazz / Soul",
+                prompt: "Name a legendary 1950s Jazz musician or vocalist.",
+                hint: "Think Bebop, Cool Jazz, Hard Bop, or iconic Blue Note releases.",
+                answers: [
+                    { name: "Miles Davis", aliases: ["miles"], keyRank: 1 },
+                    { name: "Ella Fitzgerald", aliases: ["ella"], keyRank: 2 },
+                    { name: "Louis Armstrong", aliases: ["satchmo"], keyRank: 2 },
+                    { name: "John Coltrane", aliases: ["coltrane"], keyRank: 3 },
+                    { name: "Billie Holiday", aliases: ["lady day"], keyRank: 4 },
+                    { name: "Dave Brubeck", aliases: ["dave brubeck quartet"], keyRank: 5 },
+                    { name: "Thelonious Monk", aliases: ["monk"], keyRank: 6 },
+                    { name: "Charles Mingus", aliases: ["mingus"], keyRank: 7 },
+                    { name: "Chet Baker", aliases: [], keyRank: 8 },
+                    { name: "Art Blakey", aliases: ["art blakey and the jazz messengers"], keyRank: 9 },
+                    { name: "Sonny Rollins", aliases: [], keyRank: 9 },
+                    { name: "Ahmad Jamal", aliases: [], keyRank: 10 },
+                    { name: "Ornette Coleman", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q3',
+                era: "60's",
+                genre: "Rock",
+                prompt: "Name a band or artist from the 1960s British Invasion or Psychedelic Rock era.",
+                hint: "Think London clubs, Woodstock, or baroque/garage rock icons.",
+                answers: [
+                    { name: "The Beatles", aliases: ["beatles"], keyRank: 1 },
+                    { name: "The Rolling Stones", aliases: ["rolling stones", "stones"], keyRank: 2 },
+                    { name: "Jimi Hendrix", aliases: ["jimi hendrix experience", "hendrix"], keyRank: 3 },
+                    { name: "The Doors", aliases: ["doors"], keyRank: 4 },
+                    { name: "The Who", aliases: ["who"], keyRank: 5 },
+                    { name: "The Kinks", aliases: ["kinks"], keyRank: 6 },
+                    { name: "Cream", aliases: [], keyRank: 7 },
+                    { name: "Jefferson Airplane", aliases: [], keyRank: 8 },
+                    { name: "The Zombies", aliases: ["zombies"], keyRank: 9 },
+                    { name: "The Yardbirds", aliases: ["yardbirds"], keyRank: 9 },
+                    { name: "Love", aliases: ["arthur lee"], keyRank: 10 },
+                    { name: "The 13th Floor Elevators", aliases: ["13th floor elevators"], keyRank: 10 },
+                    { name: "Small Faces", aliases: ["the small faces"], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q4',
+                era: "60's",
+                genre: "Jazz / Soul",
+                prompt: "Name a 1960s Motown or classic Soul artist/group.",
+                hint: "Think Hitsville U.S.A. in Detroit or Stax Records in Memphis.",
+                answers: [
+                    { name: "Aretha Franklin", aliases: ["aretha"], keyRank: 1 },
+                    { name: "Stevie Wonder", aliases: ["little stevie wonder"], keyRank: 2 },
+                    { name: "Marvin Gaye", aliases: [], keyRank: 3 },
+                    { name: "The Supremes", aliases: ["supremes", "diana ross and the supremes"], keyRank: 4 },
+                    { name: "Otis Redding", aliases: ["otis"], keyRank: 5 },
+                    { name: "The Temptations", aliases: ["temptations"], keyRank: 6 },
+                    { name: "Sam Cooke", aliases: [], keyRank: 7 },
+                    { name: "Four Tops", aliases: ["the four tops"], keyRank: 8 },
+                    { name: "Smokey Robinson", aliases: ["the miracles", "smokey robinson and the miracles"], keyRank: 8 },
+                    { name: "Martha and the Vandellas", aliases: ["martha reeves"], keyRank: 9 },
+                    { name: "Booker T. & the M.G.'s", aliases: ["booker t", "booker t and the mgs"], keyRank: 10 },
+                    { name: "Junior Walker & the All Stars", aliases: ["junior walker"], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q5',
+                era: "70's",
+                genre: "Rock",
+                prompt: "Name a 1970s Progressive Rock, Glam Rock, or Punk Rock artist/band.",
+                hint: "Think concept albums, mellotrons, CBGB, or arena anthems.",
+                answers: [
+                    { name: "Queen", aliases: [], keyRank: 1 },
+                    { name: "Pink Floyd", aliases: [], keyRank: 1 },
+                    { name: "Led Zeppelin", aliases: ["zeppelin"], keyRank: 2 },
+                    { name: "David Bowie", aliases: ["bowie"], keyRank: 3 },
+                    { name: "Fleetwood Mac", aliases: [], keyRank: 3 },
+                    { name: "The Clash", aliases: ["clash"], keyRank: 5 },
+                    { name: "Ramones", aliases: ["the ramones"], keyRank: 5 },
+                    { name: "Rush", aliases: [], keyRank: 6 },
+                    { name: "Yes", aliases: [], keyRank: 7 },
+                    { name: "Genesis", aliases: [], keyRank: 7 },
+                    { name: "King Crimson", aliases: [], keyRank: 8 },
+                    { name: "Television", aliases: [], keyRank: 9 },
+                    { name: "T. Rex", aliases: ["t rex", "trex", "marc bolan"], keyRank: 9 },
+                    { name: "Camel", aliases: [], keyRank: 10 },
+                    { name: "Gentle Giant", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q6',
+                era: "70's",
+                genre: "Metal",
+                prompt: "Name a 1970s Heavy Metal or Hard Rock pioneer band.",
+                hint: "Think Birmingham riffs, twin-lead guitars, and early NWOBHM roots.",
+                answers: [
+                    { name: "Black Sabbath", aliases: ["sabbath"], keyRank: 1 },
+                    { name: "AC/DC", aliases: ["acdc", "ac dc"], keyRank: 2 },
+                    { name: "Deep Purple", aliases: [], keyRank: 3 },
+                    { name: "Judas Priest", aliases: [], keyRank: 4 },
+                    { name: "Motörhead", aliases: ["motorhead"], keyRank: 5 },
+                    { name: "Rainbow", aliases: [], keyRank: 6 },
+                    { name: "Thin Lizzy", aliases: [], keyRank: 7 },
+                    { name: "Blue Öyster Cult", aliases: ["blue oyster cult", "boc"], keyRank: 8 },
+                    { name: "UFO", aliases: [], keyRank: 9 },
+                    { name: "Budgie", aliases: [], keyRank: 10 },
+                    { name: "Pentagram", aliases: [], keyRank: 10 },
+                    { name: "Uriah Heep", aliases: [], keyRank: 9 }
+                ]
+            },
+            {
+                id: 'q7',
+                era: "70's",
+                genre: "Electronic",
+                prompt: "Name a 1970s Electronic, Krautrock, or Synthesizer pioneer.",
+                hint: "Think Moog, modular synths, ambient music, or German motorik beats.",
+                answers: [
+                    { name: "Kraftwerk", aliases: [], keyRank: 1 },
+                    { name: "Brian Eno", aliases: ["eno"], keyRank: 2 },
+                    { name: "Giorgio Moroder", aliases: ["moroder"], keyRank: 3 },
+                    { name: "Jean-Michel Jarre", aliases: ["jean michel jarre", "jarre"], keyRank: 4 },
+                    { name: "Vangelis", aliases: [], keyRank: 5 },
+                    { name: "Tangerine Dream", aliases: [], keyRank: 6 },
+                    { name: "Yellow Magic Orchestra", aliases: ["ymo"], keyRank: 7 },
+                    { name: "Wendy Carlos", aliases: [], keyRank: 8 },
+                    { name: "Neu!", aliases: ["neu"], keyRank: 9 },
+                    { name: "Silver Apples", aliases: [], keyRank: 10 },
+                    { name: "Mort Garson", aliases: [], keyRank: 10 },
+                    { name: "Suzanne Ciani", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q8',
+                era: "80's",
+                genre: "Pop",
+                prompt: "Name a 1980s Pop or Synth-Pop solo artist or group.",
+                hint: "Think MTV classics, gated-reverb drums, and DX7 synthesizers.",
+                answers: [
+                    { name: "Michael Jackson", aliases: ["mj"], keyRank: 1 },
+                    { name: "Madonna", aliases: [], keyRank: 1 },
+                    { name: "Prince", aliases: ["prince and the revolution"], keyRank: 2 },
+                    { name: "Whitney Houston", aliases: ["whitney"], keyRank: 3 },
+                    { name: "Cyndi Lauper", aliases: [], keyRank: 4 },
+                    { name: "Duran Duran", aliases: [], keyRank: 5 },
+                    { name: "Tears for Fears", aliases: [], keyRank: 6 },
+                    { name: "A-ha", aliases: ["aha"], keyRank: 6 },
+                    { name: "Pet Shop Boys", aliases: [], keyRank: 7 },
+                    { name: "Kate Bush", aliases: [], keyRank: 7 },
+                    { name: "Talk Talk", aliases: [], keyRank: 9 },
+                    { name: "Cocteau Twins", aliases: [], keyRank: 9 },
+                    { name: "Prefab Sprout", aliases: [], keyRank: 10 },
+                    { name: "Scritti Politti", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q9',
+                era: "80's",
+                genre: "Metal",
+                prompt: "Name a 1980s Thrash, Speed, or Classic Heavy Metal band.",
+                hint: "Think the Big Four, Bay Area thrash, or European power/heavy metal.",
+                answers: [
+                    { name: "Metallica", aliases: [], keyRank: 1 },
+                    { name: "Iron Maiden", aliases: ["maiden"], keyRank: 2 },
+                    { name: "Slayer", aliases: [], keyRank: 3 },
+                    { name: "Megadeth", aliases: [], keyRank: 4 },
+                    { name: "Anthrax", aliases: [], keyRank: 5 },
+                    { name: "Dio", aliases: ["ronnie james dio"], keyRank: 6 },
+                    { name: "Sepultura", aliases: [], keyRank: 7 },
+                    { name: "Testament", aliases: [], keyRank: 8 },
+                    { name: "Exodus", aliases: [], keyRank: 8 },
+                    { name: "Helloween", aliases: [], keyRank: 9 },
+                    { name: "Celtic Frost", aliases: [], keyRank: 10 },
+                    { name: "Voivod", aliases: [], keyRank: 10 },
+                    { name: "Mercyful Fate", aliases: [], keyRank: 9 }
+                ]
+            },
+            {
+                id: 'q10',
+                era: "80's",
+                genre: "Rap / Hip Hop",
+                prompt: "Name a Golden Age / 1980s Hip-Hop artist or crew.",
+                hint: "Think boom-bap origins, Def Jam, drum machines, and lyricists.",
+                answers: [
+                    { name: "Run-D.M.C.", aliases: ["run dmc", "rundmc"], keyRank: 1 },
+                    { name: "N.W.A", aliases: ["nwa"], keyRank: 2 },
+                    { name: "Beastie Boys", aliases: ["the beastie boys"], keyRank: 2 },
+                    { name: "Public Enemy", aliases: [], keyRank: 3 },
+                    { name: "LL Cool J", aliases: [], keyRank: 4 },
+                    { name: "Salt-N-Pepa", aliases: ["salt n pepa"], keyRank: 5 },
+                    { name: "Eric B. & Rakim", aliases: ["rakim", "eric b and rakim"], keyRank: 6 },
+                    { name: "De La Soul", aliases: [], keyRank: 7 },
+                    { name: "Slick Rick", aliases: [], keyRank: 8 },
+                    { name: "Big Daddy Kane", aliases: [], keyRank: 8 },
+                    { name: "Boogie Down Productions", aliases: ["krs-one", "krs one", "bdp"], keyRank: 9 },
+                    { name: "Ultramagnetic MCs", aliases: ["kool keith"], keyRank: 10 },
+                    { name: "MC Lyte", aliases: [], keyRank: 9 },
+                    { name: "EPMD", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q11',
+                era: "90's",
+                genre: "Rock",
+                prompt: "Name a 1990s Grunge, Britpop, or Alternative Rock band.",
+                hint: "Think Seattle, Manchester, shoegaze, or 90s college radio.",
+                answers: [
+                    { name: "Nirvana", aliases: [], keyRank: 1 },
+                    { name: "Oasis", aliases: [], keyRank: 2 },
+                    { name: "Radiohead", aliases: [], keyRank: 2 },
+                    { name: "Pearl Jam", aliases: [], keyRank: 3 },
+                    { name: "Soundgarden", aliases: [], keyRank: 4 },
+                    { name: "Blur", aliases: [], keyRank: 5 },
+                    { name: "The Smashing Pumpkins", aliases: ["smashing pumpkins"], keyRank: 5 },
+                    { name: "Alice in Chains", aliases: [], keyRank: 6 },
+                    { name: "Pulp", aliases: [], keyRank: 7 },
+                    { name: "My Bloody Valentine", aliases: ["mbv"], keyRank: 8 },
+                    { name: "Pavement", aliases: [], keyRank: 9 },
+                    { name: "Slowdive", aliases: [], keyRank: 9 },
+                    { name: "Suede", aliases: [], keyRank: 9 },
+                    { name: "Built to Spill", aliases: [], keyRank: 10 },
+                    { name: "Hum", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q12',
+                era: "90's",
+                genre: "Rap / Hip Hop",
+                prompt: "Name a 1990s Rap / Hip-Hop artist or group.",
+                hint: "Think East Coast vs West Coast, jazz-rap, or Southern pioneers.",
+                answers: [
+                    { name: "Tupac Shakur", aliases: ["2pac", "tupac"], keyRank: 1 },
+                    { name: "The Notorious B.I.G.", aliases: ["biggie", "biggie smalls", "notorious big"], keyRank: 1 },
+                    { name: "Snoop Dogg", aliases: ["snoop doggy dogg", "snoop"], keyRank: 2 },
+                    { name: "Dr. Dre", aliases: ["dr dre", "dre"], keyRank: 3 },
+                    { name: "Wu-Tang Clan", aliases: ["wu tang clan", "wu tang"], keyRank: 4 },
+                    { name: "Nas", aliases: [], keyRank: 5 },
+                    { name: "A Tribe Called Quest", aliases: ["tribe called quest", "atcq"], keyRank: 6 },
+                    { name: "Outkast", aliases: ["outkast"], keyRank: 6 },
+                    { name: "Mobb Deep", aliases: [], keyRank: 7 },
+                    { name: "The Pharcyde", aliases: ["pharcyde"], keyRank: 8 },
+                    { name: "Gang Starr", aliases: ["guru", "dj premier"], keyRank: 9 },
+                    { name: "Digable Planets", aliases: [], keyRank: 9 },
+                    { name: "Souls of Mischief", aliases: [], keyRank: 10 },
+                    { name: "Company Flow", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q13',
+                era: "90's",
+                genre: "Electronic",
+                prompt: "Name a 1990s Electronic, Trip-Hop, IDM, or House artist.",
+                hint: "Think Warp Records, Bristol trip-hop, French touch, or rave classics.",
+                answers: [
+                    { name: "Daft Punk", aliases: [], keyRank: 1 },
+                    { name: "The Prodigy", aliases: ["prodigy"], keyRank: 2 },
+                    { name: "The Chemical Brothers", aliases: ["chemical brothers"], keyRank: 3 },
+                    { name: "Fatboy Slim", aliases: [], keyRank: 4 },
+                    { name: "Aphex Twin", aliases: ["richard d james"], keyRank: 5 },
+                    { name: "Massive Attack", aliases: [], keyRank: 6 },
+                    { name: "Portishead", aliases: [], keyRank: 7 },
+                    { name: "Underworld", aliases: [], keyRank: 8 },
+                    { name: "Boards of Canada", aliases: ["boc"], keyRank: 9 },
+                    { name: "Autechre", aliases: [], keyRank: 9 },
+                    { name: "Squarepusher", aliases: [], keyRank: 10 },
+                    { name: "LTJ Bukem", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q14',
+                era: "2000's",
+                genre: "Rock",
+                prompt: "Name a 2000s Indie Rock, Garage Revival, or Post-Punk Revival band.",
+                hint: "Think NYC garage rock, UK indie sleaze, or Montreal orchestral indie.",
+                answers: [
+                    { name: "Arctic Monkeys", aliases: [], keyRank: 1 },
+                    { name: "The Killers", aliases: ["killers"], keyRank: 1 },
+                    { name: "The Strokes", aliases: ["strokes"], keyRank: 2 },
+                    { name: "The White Stripes", aliases: ["white stripes"], keyRank: 3 },
+                    { name: "Arcade Fire", aliases: [], keyRank: 4 },
+                    { name: "Franz Ferdinand", aliases: [], keyRank: 5 },
+                    { name: "Interpol", aliases: [], keyRank: 6 },
+                    { name: "Yeah Yeah Yeahs", aliases: [], keyRank: 7 },
+                    { name: "Bloc Party", aliases: [], keyRank: 8 },
+                    { name: "TV on the Radio", aliases: [], keyRank: 9 },
+                    { name: "Broken Social Scene", aliases: [], keyRank: 9 },
+                    { name: "The Walkmen", aliases: ["walkmen"], keyRank: 10 },
+                    { name: "Clap Your Hands Say Yeah", aliases: ["cyhsy"], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q15',
+                era: "2000's",
+                genre: "Metal",
+                prompt: "Name a 2000s Metal band (Nu-Metal, Prog Metal, Metalcore, or Sludge).",
+                hint: "Think odd time signatures, heavy breakdowns, or progressive epics.",
+                answers: [
+                    { name: "System of a Down", aliases: ["soad"], keyRank: 1 },
+                    { name: "Slipknot", aliases: [], keyRank: 1 },
+                    { name: "Linkin Park", aliases: [], keyRank: 2 },
+                    { name: "Tool", aliases: [], keyRank: 3 },
+                    { name: "Avenged Sevenfold", aliases: ["a7x"], keyRank: 4 },
+                    { name: "Mastodon", aliases: [], keyRank: 6 },
+                    { name: "Opeth", aliases: [], keyRank: 7 },
+                    { name: "Gojira", aliases: [], keyRank: 7 },
+                    { name: "Killswitch Engage", aliases: [], keyRank: 7 },
+                    { name: "Meshuggah", aliases: [], keyRank: 8 },
+                    { name: "Between the Buried and Me", aliases: ["btbam"], keyRank: 9 },
+                    { name: "Isis", aliases: [], keyRank: 10 },
+                    { name: "Converge", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q16',
+                era: "2000's",
+                genre: "Pop",
+                prompt: "Name a 2000s Pop or R&B chart-topping solo artist.",
+                hint: "Think Timbaland/Neptunes production, TRL icons, or neo-soul crossovers.",
+                answers: [
+                    { name: "Beyoncé", aliases: ["beyonce"], keyRank: 1 },
+                    { name: "Rihanna", aliases: [], keyRank: 1 },
+                    { name: "Britney Spears", aliases: ["britney"], keyRank: 2 },
+                    { name: "Lady Gaga", aliases: ["gaga"], keyRank: 2 },
+                    { name: "Justin Timberlake", aliases: ["jt"], keyRank: 3 },
+                    { name: "Amy Winehouse", aliases: [], keyRank: 4 },
+                    { name: "Alicia Keys", aliases: [], keyRank: 5 },
+                    { name: "Nelly Furtado", aliases: [], keyRank: 6 },
+                    { name: "Gwen Stefani", aliases: [], keyRank: 6 },
+                    { name: "Robyn", aliases: [], keyRank: 8 },
+                    { name: "Kelis", aliases: [], keyRank: 8 },
+                    { name: "Amerie", aliases: [], keyRank: 9 },
+                    { name: "Corinne Bailey Rae", aliases: [], keyRank: 10 },
+                    { name: "Róisín Murphy", aliases: ["roisin murphy"], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q17',
+                era: "2010's",
+                genre: "Rap / Hip Hop",
+                prompt: "Name a 2010s Hip-Hop artist, duo, or collective.",
+                hint: "Think blog-era icons, experimental hip-hop, or Pulitzer winners.",
+                answers: [
+                    { name: "Kendrick Lamar", aliases: ["kendrick"], keyRank: 1 },
+                    { name: "Drake", aliases: [], keyRank: 1 },
+                    { name: "Tyler, the Creator", aliases: ["tyler the creator"], keyRank: 2 },
+                    { name: "J. Cole", aliases: ["j cole"], keyRank: 3 },
+                    { name: "Travis Scott", aliases: [], keyRank: 3 },
+                    { name: "Childish Gambino", aliases: ["donald glover"], keyRank: 4 },
+                    { name: "Mac Miller", aliases: [], keyRank: 5 },
+                    { name: "Run the Jewels", aliases: ["rtj", "killer mike", "el-p"], keyRank: 7 },
+                    { name: "Danny Brown", aliases: [], keyRank: 8 },
+                    { name: "Earl Sweatshirt", aliases: [], keyRank: 8 },
+                    { name: "Vince Staples", aliases: [], keyRank: 9 },
+                    { name: "Noname", aliases: [], keyRank: 9 },
+                    { name: "Clipping.", aliases: ["clipping"], keyRank: 10 },
+                    { name: "Shabazz Palaces", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q18',
+                era: "2010's",
+                genre: "Electronic",
+                prompt: "Name a 2010s Electronic, Future Bass, or UK Bass producer/artist.",
+                hint: "Think festival headliners, PC Music, or genre-bending bedroom producers.",
+                answers: [
+                    { name: "Calvin Harris", aliases: [], keyRank: 1 },
+                    { name: "Avicii", aliases: [], keyRank: 1 },
+                    { name: "Skrillex", aliases: [], keyRank: 2 },
+                    { name: "Flume", aliases: [], keyRank: 3 },
+                    { name: "Disclosure", aliases: [], keyRank: 4 },
+                    { name: "Porter Robinson", aliases: [], keyRank: 5 },
+                    { name: "Kaytranada", aliases: [], keyRank: 6 },
+                    { name: "Jamie xx", aliases: ["jamie"], keyRank: 7 },
+                    { name: "Four Tet", aliases: [], keyRank: 8 },
+                    { name: "Flying Lotus", aliases: ["flylo"], keyRank: 8 },
+                    { name: "SOPHIE", aliases: ["sophie"], keyRank: 9 },
+                    { name: "Oneohtrix Point Never", aliases: ["opn"], keyRank: 10 },
+                    { name: "Arca", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q19',
+                era: "2010's",
+                genre: "Jazz / Soul",
+                prompt: "Name a 2010s Modern Jazz, Neo-Soul, or R&B innovator.",
+                hint: "Think the London jazz explosion, LA beat-jazz, or bedroom soul.",
+                answers: [
+                    { name: "Frank Ocean", aliases: [], keyRank: 1 },
+                    { name: "SZA", aliases: [], keyRank: 2 },
+                    { name: "Anderson .Paak", aliases: ["anderson paak"], keyRank: 3 },
+                    { name: "Thundercat", aliases: [], keyRank: 4 },
+                    { name: "Solange", aliases: [], keyRank: 5 },
+                    { name: "Kamasi Washington", aliases: [], keyRank: 6 },
+                    { name: "Hiatus Kaiyote", aliases: [], keyRank: 7 },
+                    { name: "Robert Glasper", aliases: [], keyRank: 8 },
+                    { name: "BADBADNOTGOOD", aliases: ["bbng"], keyRank: 8 },
+                    { name: "Ezra Collective", aliases: [], keyRank: 9 },
+                    { name: "Yussef Dayes", aliases: [], keyRank: 9 },
+                    { name: "Nubya Garcia", aliases: [], keyRank: 10 },
+                    { name: "Sons of Kemet", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q20',
+                era: "2020's",
+                genre: "Pop",
+                prompt: "Name a breakout or chart-dominating 2020s Pop artist.",
+                hint: "Think hyperpop, indie-pop crossovers, or global 2020s pop stars.",
+                answers: [
+                    { name: "Taylor Swift", aliases: [], keyRank: 1 },
+                    { name: "Billie Eilish", aliases: [], keyRank: 1 },
+                    { name: "Olivia Rodrigo", aliases: [], keyRank: 2 },
+                    { name: "Dua Lipa", aliases: [], keyRank: 2 },
+                    { name: "Sabrina Carpenter", aliases: [], keyRank: 3 },
+                    { name: "Chappell Roan", aliases: [], keyRank: 4 },
+                    { name: "Charli XCX", aliases: ["charli xcx"], keyRank: 4 },
+                    { name: "SZA", aliases: [], keyRank: 5 },
+                    { name: "Rina Sawayama", aliases: [], keyRank: 7 },
+                    { name: "PinkPantheress", aliases: ["pink pantheress"], keyRank: 7 },
+                    { name: "Caroline Polachek", aliases: [], keyRank: 8 },
+                    { name: "Magdalena Bay", aliases: [], keyRank: 9 },
+                    { name: "Remi Wolf", aliases: [], keyRank: 9 },
+                    { name: "Erika de Casier", aliases: [], keyRank: 10 },
+                    { name: "Shygirl", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q21',
+                era: "2020's",
+                genre: "Rock",
+                prompt: "Name a 2020s Rock, Post-Punk, or Indie band making waves.",
+                hint: "Think the Windmill Brixton scene, Irish post-punk, or modern shoegaze.",
+                answers: [
+                    { name: "Måneskin", aliases: ["maneskin"], keyRank: 1 },
+                    { name: "Paramore", aliases: [], keyRank: 2 },
+                    { name: "Turnstile", aliases: [], keyRank: 4 },
+                    { name: "Wet Leg", aliases: [], keyRank: 5 },
+                    { name: "Fontaines D.C.", aliases: ["fontaines dc"], keyRank: 6 },
+                    { name: "IDLES", aliases: ["idles"], keyRank: 6 },
+                    { name: "The Last Dinner Party", aliases: ["last dinner party"], keyRank: 7 },
+                    { name: "Black Country, New Road", aliases: ["bcnr", "black country new road"], keyRank: 8 },
+                    { name: "black midi", aliases: [], keyRank: 9 },
+                    { name: "Squid", aliases: [], keyRank: 9 },
+                    { name: "Geese", aliases: [], keyRank: 10 },
+                    { name: "Wednesday", aliases: [], keyRank: 10 },
+                    { name: "English Teacher", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q22',
+                era: "2020's",
+                genre: "Rap / Hip Hop",
+                prompt: "Name a 2020s Rap / Hip-Hop artist or duo.",
+                hint: "Think UK rap, abstract hip-hop, or contemporary lyricists.",
+                answers: [
+                    { name: "Doja Cat", aliases: [], keyRank: 1 },
+                    { name: "Megan Thee Stallion", aliases: ["megan"], keyRank: 2 },
+                    { name: "Playboi Carti", aliases: [], keyRank: 3 },
+                    { name: "Central Cee", aliases: [], keyRank: 4 },
+                    { name: "Little Simz", aliases: [], keyRank: 6 },
+                    { name: "Denzel Curry", aliases: [], keyRank: 6 },
+                    { name: "JID", aliases: [], keyRank: 7 },
+                    { name: "JPEGMAFIA", aliases: ["peggy"], keyRank: 8 },
+                    { name: "Doechii", aliases: [], keyRank: 8 },
+                    { name: "Billy Woods", aliases: ["armand hammer"], keyRank: 10 },
+                    { name: "MIKE", aliases: [], keyRank: 10 },
+                    { name: "Sampa the Great", aliases: [], keyRank: 9 }
+                ]
+            },
+            {
+                id: 'q23',
+                era: "2020's",
+                genre: "Metal",
+                prompt: "Name a 2020s Metal, Progressive Metal, or Heavy Shoegaze band.",
+                hint: "Think modern heavy innovators, djent, or atmospheric blackgaze.",
+                answers: [
+                    { name: "Sleep Token", aliases: [], keyRank: 1 },
+                    { name: "Bring Me the Horizon", aliases: ["bmth"], keyRank: 2 },
+                    { name: "Spiritbox", aliases: [], keyRank: 3 },
+                    { name: "Bad Omens", aliases: [], keyRank: 4 },
+                    { name: "Knocked Loose", aliases: [], keyRank: 5 },
+                    { name: "Polyphia", aliases: [], keyRank: 6 },
+                    { name: "Lorna Shore", aliases: [], keyRank: 7 },
+                    { name: "Deafheaven", aliases: [], keyRank: 8 },
+                    { name: "Blood Incantation", aliases: [], keyRank: 9 },
+                    { name: "Zeal & Ardor", aliases: ["zeal and ardor"], keyRank: 9 },
+                    { name: "Chat Pile", aliases: [], keyRank: 10 },
+                    { name: "Imperial Triumphant", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'q24',
+                era: "2020's",
+                genre: "Electronic",
+                prompt: "Name a 2020s Electronic, UK Garage, or Club producer.",
+                hint: "Think Boiler Room favourites, stutter house, or breakbeat revivals.",
+                answers: [
+                    { name: "Fred again..", aliases: ["fred again"], keyRank: 1 },
+                    { name: "Peggy Gou", aliases: [], keyRank: 2 },
+                    { name: "Bicep", aliases: [], keyRank: 4 },
+                    { name: "Dom Dolla", aliases: [], keyRank: 4 },
+                    { name: "RÜFÜS DU SOL", aliases: ["rufus du sol"], keyRank: 5 },
+                    { name: "Overmono", aliases: [], keyRank: 7 },
+                    { name: "Nia Archives", aliases: [], keyRank: 8 },
+                    { name: "Floating Points", aliases: [], keyRank: 8 },
+                    { name: "Barry Can't Swim", aliases: ["barry cant swim"], keyRank: 8 },
+                    { name: "Two Shell", aliases: [], keyRank: 9 },
+                    { name: "Joy Orbison", aliases: [], keyRank: 9 },
+                    { name: "aya", aliases: [], keyRank: 10 },
+                    { name: "Loraine James", aliases: [], keyRank: 10 }
+                ]
+            },
+
+            /* ========================================================
+               GAMERS STUDIO QUESTIONS (VIDEO GAME MUSIC & COMPOSERS)
+               ======================================================== */
+            {
+                id: 'g1',
+                studio: 'gamers',
+                era: "Gamers Studio",
+                genre: "Game Composers",
+                prompt: "Name a famous Video Game music composer.",
+                hint: "Think Nintendo legends, Final Fantasy maestros, or modern indie/metal game composers.",
+                placeholder: "Type a video game composer's name...",
+                answers: [
+                    { name: "Koji Kondo", aliases: ["kondo"], keyRank: 1 },
+                    { name: "Nobuo Uematsu", aliases: ["uematsu"], keyRank: 2 },
+                    { name: "Toby Fox", aliases: [], keyRank: 2 },
+                    { name: "C418", aliases: ["daniel rosenfeld"], keyRank: 3 },
+                    { name: "Mick Gordon", aliases: [], keyRank: 4 },
+                    { name: "Yoko Shimomura", aliases: ["shimomura"], keyRank: 5 },
+                    { name: "Jeremy Soule", aliases: [], keyRank: 5 },
+                    { name: "Christopher Larkin", aliases: [], keyRank: 6 },
+                    { name: "Darren Korb", aliases: [], keyRank: 7 },
+                    { name: "Lena Raine", aliases: [], keyRank: 7 },
+                    { name: "Yasunori Mitsuda", aliases: ["mitsuda"], keyRank: 8 },
+                    { name: "Yuzo Koshiro", aliases: ["koshiro"], keyRank: 9 },
+                    { name: "Keiichi Okabe", aliases: ["okabe"], keyRank: 9 },
+                    { name: "Austin Wintory", aliases: [], keyRank: 10 },
+                    { name: "Michiru Yamane", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'g2',
+                studio: 'gamers',
+                era: "Gamers Studio",
+                genre: "8-Bit & 16-Bit OST",
+                prompt: "Name a classic 8-bit or 16-bit video game famous for its soundtrack.",
+                hint: "Think NES, SNES, Game Boy, or Sega Genesis chiptune masterpieces.",
+                placeholder: "Type a retro video game title...",
+                answers: [
+                    { name: "Super Mario Bros.", aliases: ["super mario bros", "mario", "super mario world"], keyRank: 1 },
+                    { name: "The Legend of Zelda", aliases: ["zelda", "a link to the past"], keyRank: 1 },
+                    { name: "Tetris", aliases: [], keyRank: 2 },
+                    { name: "Sonic the Hedgehog", aliases: ["sonic", "sonic 2"], keyRank: 2 },
+                    { name: "Pokémon Red and Blue", aliases: ["pokemon", "pokemon red", "pokemon blue"], keyRank: 3 },
+                    { name: "Donkey Kong Country", aliases: ["dkc"], keyRank: 4 },
+                    { name: "Mega Man 2", aliases: ["mega man", "megaman 2"], keyRank: 5 },
+                    { name: "Castlevania", aliases: ["super castlevania iv"], keyRank: 6 },
+                    { name: "Chrono Trigger", aliases: [], keyRank: 7 },
+                    { name: "Final Fantasy VI", aliases: ["ff6", "final fantasy 6"], keyRank: 7 },
+                    { name: "Streets of Rage 2", aliases: ["streets of rage"], keyRank: 8 },
+                    { name: "EarthBound", aliases: ["mother 2"], keyRank: 9 },
+                    { name: "Secret of Mana", aliases: [], keyRank: 9 },
+                    { name: "Super Metroid", aliases: ["metroid"], keyRank: 8 },
+                    { name: "Plok", aliases: [], keyRank: 10 },
+                    { name: "Silver Surfer", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'g3',
+                studio: 'gamers',
+                era: "Gamers Studio",
+                genre: "RPG Soundtracks",
+                prompt: "Name a Role-Playing Game (RPG) acclaimed for its musical score.",
+                hint: "Think sweeping fantasy choirs, acid-jazz menus, or orchestral boss themes.",
+                placeholder: "Type an RPG title...",
+                answers: [
+                    { name: "The Elder Scrolls V: Skyrim", aliases: ["skyrim", "elder scrolls"], keyRank: 1 },
+                    { name: "Final Fantasy VII", aliases: ["ff7", "final fantasy 7"], keyRank: 1 },
+                    { name: "Undertale", aliases: [], keyRank: 2 },
+                    { name: "The Witcher 3", aliases: ["witcher 3", "the witcher 3 wild hunt"], keyRank: 3 },
+                    { name: "Elden Ring", aliases: [], keyRank: 3 },
+                    { name: "Persona 5", aliases: ["persona 5 royal"], keyRank: 4 },
+                    { name: "Kingdom Hearts", aliases: [], keyRank: 5 },
+                    { name: "Baldur's Gate 3", aliases: ["baldurs gate 3", "bg3"], keyRank: 6 },
+                    { name: "NieR: Automata", aliases: ["nier automata", "nier"], keyRank: 7 },
+                    { name: "Dark Souls", aliases: ["dark souls 3", "bloodborne"], keyRank: 6 },
+                    { name: "Xenoblade Chronicles", aliases: [], keyRank: 8 },
+                    { name: "Octopath Traveler", aliases: [], keyRank: 9 },
+                    { name: "Disco Elysium", aliases: [], keyRank: 9 },
+                    { name: "Golden Sun", aliases: [], keyRank: 10 },
+                    { name: "Baten Kaitos", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'g4',
+                studio: 'gamers',
+                era: "Gamers Studio",
+                genre: "Indie Game OST",
+                prompt: "Name an Indie video game celebrated for its original soundtrack.",
+                hint: "Think ambient piano, synthwave, jazz big-band, or folk-rock indie gems.",
+                placeholder: "Type an indie game title...",
+                answers: [
+                    { name: "Minecraft", aliases: [], keyRank: 1 },
+                    { name: "Undertale", aliases: ["deltarune"], keyRank: 1 },
+                    { name: "Hollow Knight", aliases: [], keyRank: 2 },
+                    { name: "Cuphead", aliases: [], keyRank: 3 },
+                    { name: "Stardew Valley", aliases: [], keyRank: 4 },
+                    { name: "Celeste", aliases: [], keyRank: 5 },
+                    { name: "Hades", aliases: [], keyRank: 6 },
+                    { name: "Hotline Miami", aliases: [], keyRank: 7 },
+                    { name: "Shovel Knight", aliases: [], keyRank: 7 },
+                    { name: "Outer Wilds", aliases: [], keyRank: 8 },
+                    { name: "Risk of Rain 2", aliases: ["risk of rain"], keyRank: 8 },
+                    { name: "Hyper Light Drifter", aliases: [], keyRank: 9 },
+                    { name: "Gris", aliases: [], keyRank: 9 },
+                    { name: "Tunic", aliases: [], keyRank: 10 },
+                    { name: "Fez", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'g5',
+                studio: 'gamers',
+                era: "Gamers Studio",
+                genre: "Action & Sci-Fi OST",
+                prompt: "Name an Action, Shooter, or Sci-Fi video game with an iconic soundtrack.",
+                hint: "Think Gregorian chants, industrial metal riffs, or neon-drenched synth scores.",
+                placeholder: "Type a game title...",
+                answers: [
+                    { name: "Halo", aliases: ["halo combat evolved", "halo 2", "halo 3"], keyRank: 1 },
+                    { name: "DOOM", aliases: ["doom eternal", "doom 2016"], keyRank: 1 },
+                    { name: "God of War", aliases: ["god of war ragnarok"], keyRank: 2 },
+                    { name: "The Last of Us", aliases: ["last of us"], keyRank: 3 },
+                    { name: "Red Dead Redemption 2", aliases: ["rdr2", "red dead redemption"], keyRank: 3 },
+                    { name: "Cyberpunk 2077", aliases: [], keyRank: 4 },
+                    { name: "Portal", aliases: ["portal 2"], keyRank: 5 },
+                    { name: "Metal Gear Solid", aliases: ["mgs", "metal gear solid 3"], keyRank: 6 },
+                    { name: "Mass Effect", aliases: ["mass effect 2"], keyRank: 7 },
+                    { name: "BioShock", aliases: [], keyRank: 7 },
+                    { name: "Metroid Prime", aliases: [], keyRank: 8 },
+                    { name: "Mirror's Edge", aliases: ["mirrors edge"], keyRank: 9 },
+                    { name: "Deus Ex", aliases: ["deus ex human revolution"], keyRank: 9 },
+                    { name: "Returnal", aliases: [], keyRank: 10 },
+                    { name: "Control", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'g6',
+                studio: 'gamers',
+                era: "Gamers Studio",
+                genre: "Rhythm Games",
+                prompt: "Name a Rhythm or Music-driven video game.",
+                hint: "Think plastic guitars, arcade dance pads, VR sabers, or beat-synced dungeons.",
+                placeholder: "Type a rhythm game title...",
+                answers: [
+                    { name: "Guitar Hero", aliases: ["guitar hero 3"], keyRank: 1 },
+                    { name: "Just Dance", aliases: [], keyRank: 1 },
+                    { name: "Beat Saber", aliases: [], keyRank: 2 },
+                    { name: "Rock Band", aliases: [], keyRank: 3 },
+                    { name: "Dance Dance Revolution", aliases: ["ddr"], keyRank: 4 },
+                    { name: "Geometry Dash", aliases: [], keyRank: 5 },
+                    { name: "Friday Night Funkin'", aliases: ["friday night funkin", "fnf"], keyRank: 5 },
+                    { name: "osu!", aliases: ["osu"], keyRank: 6 },
+                    { name: "PaRappa the Rapper", aliases: ["parappa"], keyRank: 7 },
+                    { name: "Rhythm Heaven", aliases: ["rhythm paradise"], keyRank: 8 },
+                    { name: "Hi-Fi RUSH", aliases: ["hi fi rush", "hifi rush"], keyRank: 8 },
+                    { name: "Crypt of the NecroDancer", aliases: ["necrodancer"], keyRank: 9 },
+                    { name: "Taiko no Tatsujin", aliases: ["taiko"], keyRank: 9 },
+                    { name: "Sayonara Wild Hearts", aliases: [], keyRank: 10 },
+                    { name: "Thumper", aliases: [], keyRank: 10 }
+                ]
+            },
+
+            /* ========================================================
+               MOVIE STUDIO QUESTIONS (FILM SCORES & CINEMA MUSIC)
+               ======================================================== */
+            {
+                id: 'm1',
+                studio: 'movies',
+                era: "Movie Studio",
+                genre: "Film Composers",
+                prompt: "Name a renowned Film Score composer.",
+                hint: "Think Hollywood symphonic giants, Italian spaghetti-western masters, or modern Oscar winners.",
+                placeholder: "Type a film composer's name...",
+                answers: [
+                    { name: "John Williams", aliases: ["williams"], keyRank: 1 },
+                    { name: "Hans Zimmer", aliases: ["zimmer"], keyRank: 1 },
+                    { name: "Danny Elfman", aliases: ["elfman"], keyRank: 2 },
+                    { name: "Ennio Morricone", aliases: ["morricone"], keyRank: 3 },
+                    { name: "Howard Shore", aliases: [], keyRank: 4 },
+                    { name: "Alan Silvestri", aliases: [], keyRank: 5 },
+                    { name: "James Horner", aliases: [], keyRank: 5 },
+                    { name: "Joe Hisaishi", aliases: ["hisaishi"], keyRank: 6 },
+                    { name: "Ludwig Göransson", aliases: ["ludwig goransson"], keyRank: 6 },
+                    { name: "Michael Giacchino", aliases: [], keyRank: 7 },
+                    { name: "Bernard Herrmann", aliases: [], keyRank: 8 },
+                    { name: "Alexandre Desplat", aliases: [], keyRank: 8 },
+                    { name: "Jonny Greenwood", aliases: [], keyRank: 9 },
+                    { name: "Max Richter", aliases: [], keyRank: 9 },
+                    { name: "Mica Levi", aliases: [], keyRank: 10 },
+                    { name: "Jóhann Jóhannsson", aliases: ["johann johannsson"], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'm2',
+                studio: 'movies',
+                era: "Movie Studio",
+                genre: "Sci-Fi & Fantasy",
+                prompt: "Name a Sci-Fi or Fantasy film famous for its musical score.",
+                hint: "Think leitmotifs, pipe organs in space, desert bagpipes, or Vangelis synths.",
+                placeholder: "Type a sci-fi or fantasy movie title...",
+                answers: [
+                    { name: "Star Wars", aliases: ["empire strikes back"], keyRank: 1 },
+                    { name: "Harry Potter", aliases: ["harry potter and the sorcerers stone"], keyRank: 1 },
+                    { name: "The Lord of the Rings", aliases: ["lord of the rings", "lotr"], keyRank: 2 },
+                    { name: "Interstellar", aliases: [], keyRank: 2 },
+                    { name: "Jurassic Park", aliases: [], keyRank: 3 },
+                    { name: "Inception", aliases: [], keyRank: 4 },
+                    { name: "Dune", aliases: ["dune part two"], keyRank: 5 },
+                    { name: "Back to the Future", aliases: [], keyRank: 5 },
+                    { name: "Blade Runner", aliases: ["blade runner 2049"], keyRank: 6 },
+                    { name: "The Matrix", aliases: ["matrix"], keyRank: 6 },
+                    { name: "2001: A Space Odyssey", aliases: ["2001 a space odyssey"], keyRank: 7 },
+                    { name: "Tron: Legacy", aliases: ["tron legacy"], keyRank: 8 },
+                    { name: "Arrival", aliases: [], keyRank: 9 },
+                    { name: "Pan's Labyrinth", aliases: ["pans labyrinth"], keyRank: 9 },
+                    { name: "Annihilation", aliases: [], keyRank: 10 },
+                    { name: "Under the Skin", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'm3',
+                studio: 'movies',
+                era: "Movie Studio",
+                genre: "Animated OST",
+                prompt: "Name an Animated film celebrated for its soundtrack or songs.",
+                hint: "Think Disney Renaissance, Studio Ghibli, Pixar, or hip-hop multiverse hits.",
+                placeholder: "Type an animated movie title...",
+                answers: [
+                    { name: "The Lion King", aliases: ["lion king"], keyRank: 1 },
+                    { name: "Frozen", aliases: [], keyRank: 1 },
+                    { name: "Shrek", aliases: ["shrek 2"], keyRank: 2 },
+                    { name: "Toy Story", aliases: [], keyRank: 3 },
+                    { name: "Aladdin", aliases: [], keyRank: 3 },
+                    { name: "Moana", aliases: [], keyRank: 4 },
+                    { name: "Coco", aliases: [], keyRank: 5 },
+                    { name: "Spider-Man: Into the Spider-Verse", aliases: ["into the spider verse", "spider verse"], keyRank: 5 },
+                    { name: "Spirited Away", aliases: [], keyRank: 6 },
+                    { name: "The Incredibles", aliases: ["incredibles"], keyRank: 7 },
+                    { name: "Howl's Moving Castle", aliases: ["howls moving castle"], keyRank: 8 },
+                    { name: "The Prince of Egypt", aliases: ["prince of egypt"], keyRank: 8 },
+                    { name: "Your Name", aliases: ["kimi no na wa"], keyRank: 9 },
+                    { name: "Fantastic Mr. Fox", aliases: [], keyRank: 9 },
+                    { name: "The Triplets of Belleville", aliases: ["triplets of belleville"], keyRank: 10 },
+                    { name: "Akira", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'm4',
+                studio: 'movies',
+                era: "Movie Studio",
+                genre: "Movie Musicals",
+                prompt: "Name a famous Movie Musical.",
+                hint: "Think Golden Age Hollywood, stage-to-screen icons, or modern musical cinema.",
+                placeholder: "Type a movie musical title...",
+                answers: [
+                    { name: "The Sound of Music", aliases: ["sound of music"], keyRank: 1 },
+                    { name: "Grease", aliases: [], keyRank: 1 },
+                    { name: "The Greatest Showman", aliases: ["greatest showman"], keyRank: 2 },
+                    { name: "La La Land", aliases: [], keyRank: 2 },
+                    { name: "Wicked", aliases: [], keyRank: 3 },
+                    { name: "Mamma Mia!", aliases: ["mamma mia"], keyRank: 3 },
+                    { name: "The Wizard of Oz", aliases: ["wizard of oz"], keyRank: 4 },
+                    { name: "West Side Story", aliases: [], keyRank: 5 },
+                    { name: "Singin' in the Rain", aliases: ["singin in the rain", "singing in the rain"], keyRank: 6 },
+                    { name: "Moulin Rouge!", aliases: ["moulin rouge"], keyRank: 7 },
+                    { name: "The Rocky Horror Picture Show", aliases: ["rocky horror", "rocky horror picture show"], keyRank: 7 },
+                    { name: "Little Shop of Horrors", aliases: [], keyRank: 8 },
+                    { name: "Cabaret", aliases: [], keyRank: 9 },
+                    { name: "All That Jazz", aliases: [], keyRank: 10 },
+                    { name: "The Umbrellas of Cherbourg", aliases: ["umbrellas of cherbourg"], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'm5',
+                studio: 'movies',
+                era: "Movie Studio",
+                genre: "70s–90s Cinema",
+                prompt: "Name a 1970s, 1980s, or 1990s movie famous for its soundtrack or theme.",
+                hint: "Think disco fever, surf-rock needle drops, or iconic orchestral themes.",
+                placeholder: "Type a 70s–90s movie title...",
+                answers: [
+                    { name: "Titanic", aliases: [], keyRank: 1 },
+                    { name: "Pulp Fiction", aliases: [], keyRank: 1 },
+                    { name: "Jaws", aliases: [], keyRank: 2 },
+                    { name: "Rocky", aliases: [], keyRank: 2 },
+                    { name: "The Godfather", aliases: ["godfather"], keyRank: 3 },
+                    { name: "Saturday Night Fever", aliases: [], keyRank: 4 },
+                    { name: "Dirty Dancing", aliases: [], keyRank: 4 },
+                    { name: "Forrest Gump", aliases: [], keyRank: 5 },
+                    { name: "Purple Rain", aliases: [], keyRank: 6 },
+                    { name: "The Bodyguard", aliases: ["bodyguard"], keyRank: 6 },
+                    { name: "Trainspotting", aliases: [], keyRank: 7 },
+                    { name: "Goodfellas", aliases: [], keyRank: 8 },
+                    { name: "The Crow", aliases: ["crow"], keyRank: 9 },
+                    { name: "Twin Peaks: Fire Walk with Me", aliases: ["fire walk with me"], keyRank: 10 },
+                    { name: "Chungking Express", aliases: [], keyRank: 10 }
+                ]
+            },
+            {
+                id: 'm6',
+                studio: 'movies',
+                era: "Movie Studio",
+                genre: "Bond Themes",
+                prompt: "Name an artist or band who performed an official James Bond movie theme song.",
+                hint: "Think dramatic brass belts, 80s synth-pop, grunge rock, or modern pop ballads.",
+                placeholder: "Type a Bond theme artist...",
+                answers: [
+                    { name: "Adele", aliases: [], keyRank: 1 },
+                    { name: "Billie Eilish", aliases: [], keyRank: 1 },
+                    { name: "Sam Smith", aliases: [], keyRank: 2 },
+                    { name: "Paul McCartney", aliases: ["wings", "paul mccartney and wings"], keyRank: 3 },
+                    { name: "Shirley Bassey", aliases: [], keyRank: 4 },
+                    { name: "Tina Turner", aliases: [], keyRank: 5 },
+                    { name: "Duran Duran", aliases: [], keyRank: 6 },
+                    { name: "Madonna", aliases: [], keyRank: 6 },
+                    { name: "Chris Cornell", aliases: [], keyRank: 7 },
+                    { name: "A-ha", aliases: ["aha"], keyRank: 8 },
+                    { name: "Nancy Sinatra", aliases: [], keyRank: 8 },
+                    { name: "Carly Simon", aliases: [], keyRank: 8 },
+                    { name: "Tom Jones", aliases: [], keyRank: 9 },
+                    { name: "Garbage", aliases: [], keyRank: 9 },
+                    { name: "Gladys Knight", aliases: [], keyRank: 10 },
+                    { name: "Sheryl Crow", aliases: [], keyRank: 10 }
+                ]
+            }
+        ];
+
+        /**
+         * ============================================================
+         * 5. MAIN CARILLON APPLICATION CONTROLLER
+         * ============================================================
+         */
+        const app = {
+            // User & Session State (In-Memory + Safe LocalStorage for Daily Limit)
+            user: null,
+            pendingHandle: '',
+            activeStudio: 'genres', // 'genres' | 'decades' | 'gamers' | 'movies'
+            selectedEra: 'All Eras',
+            selectedGenre: 'All Genres',
+
+            // Track seen question IDs per studio key so every restart gives fresh questions
+            seenQuestionIds: {},
+            dailyCompletedRecord: null,
+
+            // Active Game State
+            mode: 'daily', // 'daily' | 'studio'
+            activeSessionLabel: 'DAILY 10',
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            lowKeyCount: 0,
+            correctCount: 0,
+            answeredCount: 0,
+            isAnimating: false,
+            roundLocked: false,
+
+            // 20-Second Question Timer State
+            timeLimit: 20,
+            timeLeft: 20,
+            timerInterval: null,
+            lastTickSecond: 20,
+
+            // In-Memory Musical Leaderboard (pre-seeded with anonymous college handles)
+            leaderboardTab: 'daily',
+            leaderboard: {
+                daily: [
+                    { handle: 'PURPLE-TRITONE-84', college: 'conservatorium.edu', score: 860, lowKeys: 7, date: '' },
+                    { handle: 'ANALOG-FERMATA-19', college: 'music.edu', score: 790, lowKeys: 6, date: '' },
+                    { handle: 'VINYL-ARPEGGIO-52', college: 'arts.ac', score: 710, lowKeys: 5, date: '' },
+                    { handle: 'SYNTH-CADENCE-33', college: 'college.edu', score: 620, lowKeys: 3, date: '' },
+                    { handle: 'MELLOW-QUAVER-07', college: 'music.edu', score: 540, lowKeys: 2, date: '' }
+                ],
+                allAccess: [
+                    { handle: 'CHROMATIC-BELL-91', college: 'conservatorium.edu', score: 1120, lowKeys: 9, date: '' },
+                    { handle: 'LOFI-OCTAVE-24', college: 'music.edu', score: 940, lowKeys: 7, date: '' },
+                    { handle: 'RETRO-TIMBRE-68', college: 'arts.ac', score: 780, lowKeys: 5, date: '' }
+                ]
+            },
+
+            /**
+             * Initialize application on window load
+             */
+            init() {
+                const todayStr = this.getTodayString();
+                this.leaderboard.daily.forEach(entry => entry.date = todayStr);
+                this.loadDailyStatus();
+                this.updateDailyButtonUI();
+
+                this.rerollHandle();
+                this.renderMascotInto('login-mascot-slot', 'idle', 88);
+                this.renderStudioUI();
+                this.buildCarillonKeyboard();
+                this.renderHighScoreBanner();
+                this.renderInlineLeaderboard();
+            },
+
+            getTodayString() {
+                const d = new Date();
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            },
+
+            /**
+             * Daily 1-Play-Per-Day Persistence (localStorage with safe fallback)
+             */
+            getDailyStorageKey() {
+                return `carillon_daily_played_${this.getTodayString()}`;
+            },
+
+            loadDailyStatus() {
+                try {
+                    const raw = localStorage.getItem(this.getDailyStorageKey());
+                    if (raw) {
+                        this.dailyCompletedRecord = JSON.parse(raw);
+                    }
+                } catch (e) {
+                    // Safe fallback to in-memory state if localStorage is blocked
+                }
+            },
+
+            markDailyCompleted(score, lowKeys) {
+                this.dailyCompletedRecord = {
+                    date: this.getTodayString(),
+                    score,
+                    lowKeys,
+                    handle: this.user ? this.user.handle : 'GUEST'
+                };
+                try {
+                    localStorage.setItem(this.getDailyStorageKey(), JSON.stringify(this.dailyCompletedRecord));
+                } catch (e) {}
+                this.updateDailyButtonUI();
+            },
+
+            hasPlayedDailyToday() {
+                return Boolean(this.dailyCompletedRecord && this.dailyCompletedRecord.date === this.getTodayString());
+            },
+
+            updateDailyButtonUI() {
+                const btn = document.getElementById('btn-play-daily');
+                const icon = document.getElementById('daily-btn-icon');
+                const text = document.getElementById('daily-btn-text');
+                const dateLabel = document.getElementById('daily-date-label');
+                const todayStr = this.getTodayString();
+
+                if (!btn || !dateLabel) return;
+
+                if (this.hasPlayedDailyToday()) {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-60', 'cursor-not-allowed');
+                    if (icon) icon.textContent = '✓';
+                    if (text) text.textContent = 'DAILY COMPLETED';
+                    dateLabel.textContent = `Today's Score: ${this.dailyCompletedRecord.score} pts • New Daily tomorrow!`;
+                } else {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-60', 'cursor-not-allowed');
+                    if (icon) icon.textContent = '★';
+                    if (text) text.textContent = 'PLAY DAILY (10 Qs)';
+                    dateLabel.textContent = `Daily Mix (${todayStr}) • 1 Play Per Day`;
+                }
+            },
+
+            /**
+             * Deterministic seeded PRNG (FNV-1a hash + Mulberry32) so each new day
+             * produces a completely different 10-question mix for all students.
+             */
+            seededShuffle(array, seedStr) {
+                let h = 2166136261 >>> 0;
+                for (let i = 0; i < seedStr.length; i++) {
+                    h ^= seedStr.charCodeAt(i);
+                    h = Math.imul(h, 16777619);
+                }
+                const nextRand = () => {
+                    h += 0x6D2B79F5;
+                    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+                    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                };
+                const arr = [...array];
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(nextRand() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            },
+
+            /**
+             * Toast notification (Replaces browser alert)
+             */
+            showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const colors = type === 'purple'
+                    ? 'bg-purple-900/95 border-purple-400 text-purple-100'
+                    : type === 'error'
+                        ? 'bg-red-950/95 border-red-500 text-red-100'
+                        : 'bg-[#2a221d]/95 border-amber-400 text-amber-100';
+
+                toast.className = `pointer-events-auto px-4 py-3 rounded-xl border-2 shadow-xl font-mono-retro text-xs transition-all duration-300 ${colors}`;
+                toast.textContent = message;
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-8px)';
+                    setTimeout(() => toast.remove(), 300);
+                }, 2800);
+            },
+
+            /**
+             * Mascot Helper
+             */
+            renderMascotInto(slotId, mood = 'idle', size = 76) {
+                const el = document.getElementById(slotId);
+                if (el) el.innerHTML = renderMascotSVG(mood, size);
+            },
+
+            /**
+             * Toggle Mute
+             */
+            toggleMute() {
+                SoundEngine.muted = !SoundEngine.muted;
+                document.getElementById('mute-icon').textContent = SoundEngine.muted ? '🔇' : '🔊';
+                document.getElementById('mute-label').textContent = SoundEngine.muted ? 'MUTED' : 'CHIMES ON';
+                if (!SoundEngine.muted) SoundEngine.playKeyChime(7);
+            },
+
+            /**
+             * ========================================================
+             * COLLEGE LOGIN, ANONYMOUS HANDLES & VIEW NAVIGATION
+             * ========================================================
+             */
+            rerollHandle() {
+                this.pendingHandle = generateAnonymousHandle();
+                const preview = document.getElementById('generated-handle-preview');
+                if (preview) preview.textContent = this.pendingHandle;
+            },
+
+            handleCollegeLogin(event) {
+                event.preventDefault();
+                const emailInput = document.getElementById('college-email');
+                const email = emailInput ? emailInput.value.trim().toLowerCase() : '';
+                if (!email || !email.includes('@')) {
+                    this.showToast('Please enter a valid college email address.', 'error');
+                    return;
+                }
+                const domain = email.split('@')[1] || 'college.edu';
+                this.completeLogin(email, domain);
+            },
+
+            quickDemoLogin() {
+                this.completeLogin('student@conservatorium.edu', 'conservatorium.edu');
+            },
+
+            completeLogin(email, college) {
+                const handle = this.pendingHandle || generateAnonymousHandle();
+                this.user = { email, college, handle };
+
+                const badge = document.getElementById('header-user-badge');
+                if (badge) {
+                    badge.classList.remove('hidden');
+                    badge.classList.add('flex');
+                }
+                const headerUser = document.getElementById('header-username');
+                const headerCollege = document.getElementById('header-college');
+                const menuHandle = document.getElementById('menu-handle');
+                if (headerUser) headerUser.textContent = handle;
+                if (headerCollege) headerCollege.textContent = college;
+                if (menuHandle) menuHandle.textContent = handle;
+
+                SoundEngine.playKeyChime(5);
+                this.showToast(`Signed in anonymously as ${handle}!`, 'purple');
+                this.showModeSelect();
+            },
+
+            hideAllViews() {
+                ['view-login', 'view-menu', 'view-game', 'view-summary'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.add('hidden');
+                });
+            },
+
+            goHomeIfLoggedIn() {
+                if (this.user) {
+                    this.showModeSelect();
+                }
+            },
+
+            showModeSelect() {
+                this.stopTimer();
+                this.hideAllViews();
+                const menuView = document.getElementById('view-menu');
+                if (menuView) menuView.classList.remove('hidden');
+                const menuBtn = document.getElementById('btn-menu');
+                if (menuBtn) menuBtn.classList.add('hidden');
+
+                this.renderMascotInto('menu-mascot-slot', 'idle', 76);
+                this.updateDailyButtonUI();
+                this.renderStudioUI();
+                this.renderInlineLeaderboard();
+            },
+
+            /**
+             * ========================================================
+             * STUDIO SELECTOR, FRESH QUESTION ROTATION & LAUNCHERS
+             * ========================================================
+             */
+            selectStudio(studio) {
+                this.activeStudio = studio;
+                SoundEngine.playKeyChime(4);
+                this.renderStudioUI();
+            },
+
+            selectGenre(genre) {
+                this.selectedGenre = genre;
+                SoundEngine.playKeyChime(6);
+                this.renderStudioUI();
+            },
+
+            selectEra(era) {
+                this.selectedEra = era;
+                SoundEngine.playKeyChime(6);
+                this.renderStudioUI();
+            },
+
+            getStudioKey() {
+                if (this.activeStudio === 'genres') return `genres:${this.selectedGenre}`;
+                if (this.activeStudio === 'decades') return `decades:${this.selectedEra}`;
+                return this.activeStudio;
+            },
+
+            getStudioPool() {
+                if (this.activeStudio === 'genres') {
+                    return QUESTION_BANK.filter(q => !q.studio && (this.selectedGenre === 'All Genres' || q.genre === this.selectedGenre));
+                }
+                if (this.activeStudio === 'decades') {
+                    return QUESTION_BANK.filter(q => !q.studio && (this.selectedEra === 'All Eras' || q.era === this.selectedEra));
+                }
+                if (this.activeStudio === 'gamers') {
+                    return QUESTION_BANK.filter(q => q.studio === 'gamers');
+                }
+                if (this.activeStudio === 'movies') {
+                    return QUESTION_BANK.filter(q => q.studio === 'movies');
+                }
+                return QUESTION_BANK;
+            },
+
+            getStudioSummaryLabel() {
+                if (this.activeStudio === 'genres') return `Music Genres Studio • ${this.selectedGenre}`;
+                if (this.activeStudio === 'decades') return `Music Decades Studio • ${this.selectedEra}`;
+                if (this.activeStudio === 'gamers') return 'Gamers Studio';
+                if (this.activeStudio === 'movies') return 'Movie Studio';
+                return 'Carillon Studio';
+            },
+
+            renderStudioUI() {
+                // Highlight active studio card
+                document.querySelectorAll('.studio-card').forEach(btn => {
+                    const isActive = btn.dataset.studio === this.activeStudio;
+                    if (isActive) {
+                        btn.className = 'studio-card text-left p-4 rounded-xl border-2 transition-all border-amber-400 bg-[#2a211c] shadow-lg ring-2 ring-purple-500/40';
+                    } else {
+                        btn.className = 'studio-card text-left p-4 rounded-xl border-2 transition-all border-[#3e3128] bg-[#181311] hover:border-purple-500/60';
+                    }
+                });
+
+                // Toggle studio config panels
+                ['genres', 'decades', 'gamers', 'movies'].forEach(key => {
+                    const panel = document.getElementById(`panel-${key}`);
+                    if (panel) panel.classList.toggle('hidden', key !== this.activeStudio);
+                });
+
+                // Render Genre buttons
+                const genreContainer = document.getElementById('genre-selector');
+                if (genreContainer) {
+                    genreContainer.innerHTML = GENRES.map(g => {
+                        const active = g === this.selectedGenre;
+                        return `
+                            <button
+                                type="button"
+                                onclick="app.selectGenre('${g.replace(/'/g, "\\'")}')"
+                                class="px-2.5 py-2 rounded-lg font-mono-retro text-[11px] font-bold border transition-all ${
+                                    active
+                                        ? 'bg-purple-600 border-purple-300 text-white shadow'
+                                        : 'bg-[#1d1815] border-[#493b31] text-stone-300 hover:border-amber-400'
+                                }"
+                            >${g}</button>
+                        `;
+                    }).join('');
+                }
+
+                // Render Era buttons
+                const eraContainer = document.getElementById('era-selector');
+                if (eraContainer) {
+                    eraContainer.innerHTML = ERAS.map(e => {
+                        const active = e === this.selectedEra;
+                        return `
+                            <button
+                                type="button"
+                                onclick="app.selectEra('${e.replace(/'/g, "\\'")}')"
+                                class="px-2.5 py-2 rounded-lg font-mono-retro text-[11px] font-bold border transition-all ${
+                                    active
+                                        ? 'bg-amber-500 border-amber-200 text-[#181412] shadow'
+                                        : 'bg-[#1d1815] border-[#493b31] text-stone-300 hover:border-purple-400'
+                                }"
+                            >${e}</button>
+                        `;
+                    }).join('');
+                }
+
+                // Update fresh prompt count & summary label
+                const pool = this.getStudioPool();
+                const studioKey = this.getStudioKey();
+                const seen = this.seenQuestionIds[studioKey] || new Set();
+                const unseenCount = pool.filter(q => !seen.has(q.id)).length;
+                const displayCount = unseenCount > 0 ? unseenCount : pool.length;
+
+                const countEl = document.getElementById('matching-q-count');
+                const summaryEl = document.getElementById('active-filter-summary');
+                if (countEl) countEl.textContent = displayCount;
+                if (summaryEl) summaryEl.textContent = this.getStudioSummaryLabel();
+            },
+
+            shuffleArray(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            },
+
+            /**
+             * Guarantees fresh, unplayed questions every time a studio game restarts.
+             * Cycles cleanly once all prompts in that studio have been played.
+             */
+            drawFreshQuestions(pool, studioKey, maxCount = 6) {
+                if (!this.seenQuestionIds[studioKey]) {
+                    this.seenQuestionIds[studioKey] = new Set();
+                }
+                const seen = this.seenQuestionIds[studioKey];
+                const targetSize = Math.min(maxCount, pool.length);
+
+                let unseen = this.shuffleArray(pool.filter(q => !seen.has(q.id)));
+                let chosen = unseen.slice(0, targetSize);
+
+                // If fewer unseen prompts remain than a full round, reset cycle and top up without duplicates
+                if (chosen.length < targetSize) {
+                    seen.clear();
+                    const chosenIds = new Set(chosen.map(q => q.id));
+                    const remainder = this.shuffleArray(pool.filter(q => !chosenIds.has(q.id)));
+                    chosen = chosen.concat(remainder.slice(0, targetSize - chosen.length));
+                }
+
+                chosen.forEach(q => seen.add(q.id));
+                return chosen;
+            },
+
+            startDailyGame() {
+                if (this.hasPlayedDailyToday()) {
+                    this.showToast('You have already completed today\'s Daily 10! Come back tomorrow for a new set.', 'info');
+                    return;
+                }
+                const todaySeed = `carillon-daily-mix-${this.getTodayString()}`;
+                const dailyQuestions = this.seededShuffle(QUESTION_BANK, todaySeed).slice(0, 10);
+                this.mode = 'daily';
+                this.activeSessionLabel = 'DAILY 10';
+                this.beginSession(dailyQuestions);
+            },
+
+            startStudioGame() {
+                const pool = this.getStudioPool();
+                if (!pool.length) {
+                    this.showToast('No prompts available for this studio filter.', 'error');
+                    return;
+                }
+                const studioKey = this.getStudioKey();
+                const freshQuestions = this.drawFreshQuestions(pool, studioKey, 6);
+                this.mode = 'studio';
+                this.activeSessionLabel = this.getStudioSummaryLabel();
+                this.beginSession(freshQuestions);
+            },
+
+            playAgainInStudio() {
+                if (this.mode === 'studio') {
+                    this.startStudioGame();
+                } else {
+                    this.showModeSelect();
+                }
+            },
+
+            beginSession(questions) {
+                this.questions = questions;
+                this.currentIndex = 0;
+                this.score = 0;
+                this.lowKeyCount = 0;
+                this.correctCount = 0;
+                this.answeredCount = 0;
+
+                this.hideAllViews();
+                const gameView = document.getElementById('view-game');
+                if (gameView) gameView.classList.remove('hidden');
+                const menuBtn = document.getElementById('btn-menu');
+                if (menuBtn) menuBtn.classList.remove('hidden');
+
+                SoundEngine.playKeyChime(2);
+                this.loadQuestion();
+            },
+
+            /**
+             * ========================================================
+             * CARILLON KEYBOARD BUILDER & RESET
+             * ========================================================
+             * Builds the 10 vertical Carillon keys from Rank 1 (Top =
+             * Popular / 10 pts) down to Rank 10 (Bottom = Purple Low-Key / 100 pts).
+             */
+            buildCarillonKeyboard() {
+                const container = document.getElementById('carillon-keyboard');
+                if (!container) return;
+
+                const keyConfigs = [
+                    { rank: 1, note: 'C6', label: 'MOST COMMON', tierClass: 'key-tier-common' },
+                    { rank: 2, note: 'Bb5', label: 'POPULAR', tierClass: 'key-tier-common' },
+                    { rank: 3, note: 'A5', label: 'WELL KNOWN', tierClass: 'key-tier-common' },
+                    { rank: 4, note: 'G5', label: 'FAMILIAR', tierClass: 'key-tier-mid' },
+                    { rank: 5, note: 'F5', label: 'MID-CHART', tierClass: 'key-tier-mid' },
+                    { rank: 6, note: 'Eb5', label: 'DEEP CUT', tierClass: 'key-tier-deep' },
+                    { rank: 7, note: 'D5', label: 'OBSCURE', tierClass: 'key-tier-deep' },
+                    { rank: 8, note: 'C5', label: '★ LOW-KEY', tierClass: 'key-tier-lowkey' },
+                    { rank: 9, note: 'G4', label: '★★ LOW-KEY', tierClass: 'key-tier-lowkey' },
+                    { rank: 10, note: 'C4', label: '★★★ ULTRA LOW-KEY', tierClass: 'key-tier-lowkey' }
+                ];
+
+                container.innerHTML = keyConfigs.map(k => `
+                    <div
+                        id="carillon-key-${k.rank}"
+                        class="carillon-key ${k.tierClass} px-3 py-2 flex items-center justify-between gap-2 select-none"
+                    >
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="font-pixel text-[9px] w-7 opacity-80">${k.note}</span>
+                            <span class="font-mono-retro text-[11px] font-bold tracking-wide truncate">${k.label}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span
+                                id="carillon-key-hit-${k.rank}"
+                                class="hidden font-mono-retro text-[10px] font-bold px-2 py-0.5 rounded bg-black/50 text-amber-200 max-w-[130px] truncate"
+                            ></span>
+                            <span class="font-pixel text-[10px]">${k.rank * 10}</span>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            resetKeyboardVisuals() {
+                for (let i = 1; i <= 10; i++) {
+                    const keyEl = document.getElementById(`carillon-key-${i}`);
+                    if (keyEl) {
+                        keyEl.classList.remove('key-scanning', 'key-landed');
+                    }
+                    const hitEl = document.getElementById(`carillon-key-hit-${i}`);
+                    if (hitEl) {
+                        hitEl.textContent = '';
+                        hitEl.classList.add('hidden');
+                    }
+                }
+            },
+
+            /**
+             * ========================================================
+             * QUESTION LOADING & 20-SECOND COUNTDOWN TIMER
+             * ========================================================
+             */
+            loadQuestion() {
+                this.stopTimer();
+                this.resetKeyboardVisuals();
+                this.roundLocked = false;
+                this.isAnimating = false;
+
+                const q = this.questions[this.currentIndex];
+                if (!q) {
+                    this.finishSession();
+                    return;
+                }
+
+                // Update HUD
+                document.getElementById('hud-mode').textContent = this.activeSessionLabel;
+                document.getElementById('hud-progress').textContent = `${this.currentIndex + 1} / ${this.questions.length}`;
+                document.getElementById('hud-score').textContent = this.score;
+                document.getElementById('hud-lowkeys').textContent = `★ ${this.lowKeyCount}`;
+
+                // Update CRT Question Display
+                document.getElementById('q-era-badge').textContent = q.era;
+                document.getElementById('q-genre-badge').textContent = q.genre;
+                document.getElementById('q-valid-count').textContent = q.answers.length;
+                document.getElementById('question-text').textContent = q.prompt;
+
+                // Reset Hint, Input Deck & Result Card
+                const hintBox = document.getElementById('question-hint-box');
+                hintBox.classList.add('hidden');
+                hintBox.textContent = '';
+
+                document.getElementById('result-card').classList.add('hidden');
+                document.getElementById('answer-deck').classList.remove('hidden');
+
+                const input = document.getElementById('answer-input');
+                input.value = '';
+                input.placeholder = q.placeholder || 'Type an artist or band name...';
+                input.disabled = false;
+                document.getElementById('btn-submit-answer').disabled = false;
+                setTimeout(() => input.focus(), 50);
+
+                // Reset Mascot
+                this.renderMascotInto('game-mascot-slot', 'idle', 68);
+                document.getElementById('mascot-speech').textContent =
+                    '"Think beyond the obvious! Aim for the purple Low-Key register at the bottom."';
+
+                // Start 20-Second Timer
+                this.startTimer();
+            },
+
+            startTimer() {
+                this.stopTimer();
+                this.timeLeft = this.timeLimit;
+                this.lastTickSecond = this.timeLimit;
+                this.updateTimerUI();
+
+                const startedAt = Date.now();
+                this.timerInterval = setInterval(() => {
+                    const elapsed = (Date.now() - startedAt) / 1000;
+                    this.timeLeft = Math.max(0, this.timeLimit - elapsed);
+                    const wholeSec = Math.ceil(this.timeLeft);
+
+                    if (wholeSec < this.lastTickSecond && wholeSec > 0 && wholeSec <= 5) {
+                        SoundEngine.playTick();
+                    }
+                    this.lastTickSecond = wholeSec;
+                    this.updateTimerUI();
+
+                    if (this.timeLeft <= 0) {
+                        this.stopTimer();
+                        this.handleTimeUp();
+                    }
+                }, 100);
+            },
+
+            stopTimer() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            },
+
+            updateTimerUI() {
+                const display = document.getElementById('timer-display');
+                const bar = document.getElementById('timer-bar');
+                if (!display || !bar) return;
+
+                const sec = Math.ceil(this.timeLeft);
+                const pct = Math.max(0, (this.timeLeft / this.timeLimit) * 100);
+
+                display.textContent = `⏱ ${sec}s`;
+                bar.style.width = `${pct}%`;
+
+                // Color shift: Emerald -> Amber (<=10s) -> Pulsing Red (<=5s)
+                display.classList.remove(
+                    'border-emerald-500/50', 'text-emerald-300',
+                    'border-amber-400/70', 'text-amber-300',
+                    'border-red-500', 'text-red-400', 'animate-pulse'
+                );
+                bar.classList.remove('bg-emerald-400', 'bg-amber-400', 'bg-red-500');
+
+                if (sec <= 5) {
+                    display.classList.add('border-red-500', 'text-red-400', 'animate-pulse');
+                    bar.classList.add('bg-red-500');
+                } else if (sec <= 10) {
+                    display.classList.add('border-amber-400/70', 'text-amber-300');
+                    bar.classList.add('bg-amber-400');
+                } else {
+                    display.classList.add('border-emerald-500/50', 'text-emerald-300');
+                    bar.classList.add('bg-emerald-400');
+                }
+            },
+
+            handleTimeUp() {
+                if (this.roundLocked) return;
+                this.roundLocked = true;
+                this.answeredCount++;
+
+                SoundEngine.playWrong();
+                this.renderMascotInto('game-mascot-slot', 'wrong', 68);
+                document.getElementById('mascot-speech').textContent =
+                    '"Time\'s up! The bell stopped ringing—check out these purple Low-Key picks."';
+
+                this.showResultCard({
+                    matched: false,
+                    timedOut: true,
+                    userInput: ''
+                });
+            },
+
+            /**
+             * ========================================================
+             * FUZZY ANSWER MATCHING & CARILLON DESCENT ANIMATION
+             * ========================================================
+             */
+            normalizeText(str) {
+                return str
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9\s]/g, ' ')
+                    .replace(/\bthe\b/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            },
+
+            levenshtein(a, b) {
+                const m = a.length, n = b.length;
+                if (m === 0) return n;
+                if (n === 0) return m;
+                const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+                for (let i = 0; i <= m; i++) dp[i][0] = i;
+                for (let j = 0; j <= n; j++) dp[0][j] = j;
+                for (let i = 1; i <= m; i++) {
+                    for (let j = 1; j <= n; j++) {
+                        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+                    }
+                }
+                return dp[m][n];
+            },
+
+            findMatchingAnswer(rawInput, validAnswers) {
+                const normInput = this.normalizeText(rawInput);
+                if (!normInput || normInput.length < 2) return null;
+
+                for (const ans of validAnswers) {
+                    const candidates = [ans.name, ...(ans.aliases || [])].map(c => this.normalizeText(c));
+                    for (const cand of candidates) {
+                        if (!cand) continue;
+                        if (normInput === cand) return ans;
+                        const maxDist = cand.length >= 9 ? 2 : cand.length >= 5 ? 1 : 0;
+                        if (maxDist > 0 && this.levenshtein(normInput, cand) <= maxDist) {
+                            return ans;
+                        }
+                    }
+                }
+                return null;
+            },
+
+            submitAnswer(event) {
+                event.preventDefault();
+                if (this.roundLocked || this.isAnimating) return;
+
+                const inputEl = document.getElementById('answer-input');
+                const rawInput = inputEl.value.trim();
+                if (!rawInput) {
+                    this.showToast('Type an artist or band name before striking the bell!', 'info');
+                    return;
+                }
+
+                this.stopTimer();
+                this.roundLocked = true;
+                this.answeredCount++;
+                inputEl.disabled = true;
+                document.getElementById('btn-submit-answer').disabled = true;
+
+                const q = this.questions[this.currentIndex];
+                const match = this.findMatchingAnswer(rawInput, q.answers);
+
+                if (match) {
+                    this.animateCarillonDescent(match);
+                } else {
+                    SoundEngine.playWrong();
+                    this.renderMascotInto('game-mascot-slot', 'wrong', 68);
+                    document.getElementById('mascot-speech').textContent =
+                        `"Hmm, '${rawInput}' isn't on this chart. Check the purple Low-Key answers below!"`;
+                    this.showResultCard({ matched: false, userInput: rawInput });
+                }
+            },
+
+            animateCarillonDescent(match) {
+                this.isAnimating = true;
+                const targetRank = match.keyRank;
+                let step = 1;
+
+                const runStep = () => {
+                    // Clear previous scanning highlight
+                    if (step > 1) {
+                        const prev = document.getElementById(`carillon-key-${step - 1}`);
+                        if (prev) prev.classList.remove('key-scanning');
+                    }
+
+                    const curr = document.getElementById(`carillon-key-${step}`);
+                    SoundEngine.playKeyChime(step - 1);
+
+                    if (step < targetRank) {
+                        if (curr) curr.classList.add('key-scanning');
+                        step++;
+                        setTimeout(runStep, 130);
+                    } else {
+                        // Landed on final Carillon key!
+                        if (curr) curr.classList.add('key-landed');
+                        const hitBadge = document.getElementById(`carillon-key-hit-${targetRank}`);
+                        if (hitBadge) {
+                            hitBadge.textContent = match.name;
+                            hitBadge.classList.remove('hidden');
+                        }
+
+                        const points = targetRank * 10;
+                        this.score += points;
+                        this.correctCount++;
+                        const isLowKey = targetRank >= 8;
+                        if (isLowKey) this.lowKeyCount++;
+
+                        // Update HUD
+                        document.getElementById('hud-score').textContent = this.score;
+                        document.getElementById('hud-lowkeys').textContent = `★ ${this.lowKeyCount}`;
+
+                        // Mascot & Audio reaction
+                        if (isLowKey) {
+                            SoundEngine.playLowKeyChord();
+                            this.renderMascotInto('game-mascot-slot', 'celebrate', 68);
+                            document.getElementById('mascot-speech').textContent =
+                                `"PURPLE LOW-KEY HIT! '${match.name}' chimes deep on Key ${targetRank} for +${points} pts!"`;
+                        } else if (targetRank >= 4) {
+                            this.renderMascotInto('game-mascot-slot', 'idle', 68);
+                            document.getElementById('mascot-speech').textContent =
+                                `"Nice deep cut! '${match.name}' lands on Key ${targetRank} for +${points} pts."`;
+                        } else {
+                            this.renderMascotInto('game-mascot-slot', 'common', 68);
+                            document.getElementById('mascot-speech').textContent =
+                                `"Correct, though '${match.name}' is a popular pick (+${points} pts). Go deeper for purple points!"`;
+                        }
+
+                        this.isAnimating = false;
+                        this.showResultCard({ matched: true, match, points, isLowKey });
+                    }
+                };
+
+                runStep();
+            },
+
+            showResultCard({ matched, match, points = 0, isLowKey = false, timedOut = false, skipped = false, userInput = '' }) {
+                const q = this.questions[this.currentIndex];
+                document.getElementById('answer-deck').classList.add('hidden');
+                const card = document.getElementById('result-card');
+                card.classList.remove('hidden');
+
+                const badge = document.getElementById('result-tier-badge');
+                const title = document.getElementById('result-answer-title');
+                const subtext = document.getElementById('result-subtext');
+                const ptsEl = document.getElementById('result-points');
+
+                if (matched) {
+                    if (isLowKey) {
+                        badge.className = 'inline-block font-pixel text-[10px] px-2.5 py-1 rounded-md mb-1.5 bg-purple-600 text-white';
+                        badge.textContent = '★ PURPLE LOW-KEY!';
+                        ptsEl.className = 'font-pixel text-xl sm:text-2xl text-purple-300 shrink-0';
+                    } else if (match.keyRank >= 4) {
+                        badge.className = 'inline-block font-pixel text-[10px] px-2.5 py-1 rounded-md mb-1.5 bg-amber-500 text-[#181412]';
+                        badge.textContent = 'DEEP CUT';
+                        ptsEl.className = 'font-pixel text-xl sm:text-2xl text-amber-300 shrink-0';
+                    } else {
+                        badge.className = 'inline-block font-pixel text-[10px] px-2.5 py-1 rounded-md mb-1.5 bg-stone-300 text-[#181412]';
+                        badge.textContent = 'COMMON PICK';
+                        ptsEl.className = 'font-pixel text-xl sm:text-2xl text-stone-200 shrink-0';
+                    }
+                    title.textContent = match.name;
+                    subtext.textContent = `Key Rank ${match.keyRank} / 10 on the Carillon Keyboard`;
+                    ptsEl.textContent = `+${points}`;
+                } else {
+                    badge.className = 'inline-block font-pixel text-[10px] px-2.5 py-1 rounded-md mb-1.5 bg-red-700 text-white';
+                    badge.textContent = timedOut ? 'TIME UP' : skipped ? 'PASSED' : 'NOT ON CHART';
+                    title.textContent = timedOut ? '20-Second Bell Expired' : skipped ? 'Question Skipped' : `"${userInput}"`;
+                    subtext.textContent = 'No points awarded this round.';
+                    ptsEl.className = 'font-pixel text-xl sm:text-2xl text-stone-500 shrink-0';
+                    ptsEl.textContent = '+0';
+                }
+
+                // Show top 4 Purple Low-Key examples for music student discovery
+                const lowKeyExamples = [...q.answers]
+                    .sort((a, b) => b.keyRank - a.keyRank)
+                    .slice(0, 4);
+
+                document.getElementById('result-lowkey-examples').innerHTML = lowKeyExamples.map(a => `
+                    <span class="font-mono-retro text-xs px-2.5 py-1 rounded-lg bg-purple-950/90 border border-purple-500/50 text-purple-200">
+                        ${a.name} <strong class="text-amber-300">(${a.keyRank * 10})</strong>
+                    </span>
+                `).join('');
+
+                const nextBtn = document.getElementById('btn-next-q');
+                nextBtn.textContent = this.currentIndex + 1 >= this.questions.length
+                    ? 'FINISH & RECORD SCORE ★'
+                    : 'NEXT QUESTION ▶';
+            },
+
+            showHint() {
+                if (this.roundLocked) return;
+                const q = this.questions[this.currentIndex];
+                const hintBox = document.getElementById('question-hint-box');
+                hintBox.textContent = `💡 Studio Hint: ${q.hint}`;
+                hintBox.classList.remove('hidden');
+                SoundEngine.playKeyChime(3);
+            },
+
+            skipQuestion() {
+                if (this.roundLocked || this.isAnimating) return;
+                this.stopTimer();
+                this.roundLocked = true;
+                this.answeredCount++;
+                SoundEngine.playWrong();
+                this.renderMascotInto('game-mascot-slot', 'wrong', 68);
+                document.getElementById('mascot-speech').textContent =
+                    '"Passed! Take a note of these purple Low-Key artists for next time."';
+                this.showResultCard({ matched: false, skipped: true });
+            },
+
+            nextQuestion() {
+                this.currentIndex++;
+                if (this.currentIndex >= this.questions.length) {
+                    this.finishSession();
+                } else {
+                    this.loadQuestion();
+                }
+            },
+
+            /**
+             * ========================================================
+             * SESSION SUMMARY & MUSICAL LEADERBOARD UPDATES
+             * ========================================================
+             */
+            finishSession() {
+                this.stopTimer();
+                this.hideAllViews();
+                document.getElementById('view-summary').classList.remove('hidden');
+
+                const accuracy = this.answeredCount > 0
+                    ? Math.round((this.correctCount / this.answeredCount) * 100)
+                    : 0;
+
+                // Determine musical rank title
+                let rankTitle = 'APPRENTICE BELL-RINGER';
+                if (this.score >= 750) rankTitle = 'GRAND CARILLON VIRTUOSO';
+                else if (this.score >= 550) rankTitle = 'LOW-KEY MAESTRO';
+                else if (this.score >= 350) rankTitle = 'STUDIO HARMONIST';
+
+                document.getElementById('summary-mode-badge').textContent =
+                    this.mode === 'daily' ? 'DAILY 10 COMPLETE' : `${this.activeSessionLabel.toUpperCase()} COMPLETE`;
+                document.getElementById('summary-rank-title').textContent = rankTitle;
+                document.getElementById('summary-handle-line').textContent =
+                    `Recorded anonymously as ${this.user ? this.user.handle : 'GUEST-QUAVER-00'}`;
+                document.getElementById('summary-score').textContent = this.score;
+                document.getElementById('summary-lowkeys').textContent = this.lowKeyCount;
+                document.getElementById('summary-accuracy').textContent = `${accuracy}%`;
+
+                // Show "PLAY NEW ROUND" only for Studios (Daily is locked to 1 play per day)
+                const freshRoundBtn = document.getElementById('btn-play-fresh-round');
+                if (freshRoundBtn) {
+                    freshRoundBtn.classList.toggle('hidden', this.mode === 'daily');
+                }
+
+                // Lock Daily 10 for the rest of today once completed
+                if (this.mode === 'daily') {
+                    this.markDailyCompleted(this.score, this.lowKeyCount);
+                }
+
+                this.renderMascotInto('summary-mascot-slot', this.score >= 350 ? 'celebrate' : 'idle', 92);
+                if (this.score >= 350) SoundEngine.playLowKeyChord();
+
+                // Record score into in-memory leaderboard
+                if (this.user) {
+                    const boardKey = this.mode === 'daily' ? 'daily' : 'allAccess';
+                    this.leaderboard[boardKey].push({
+                        handle: this.user.handle,
+                        college: this.user.college,
+                        score: this.score,
+                        lowKeys: this.lowKeyCount,
+                        date: this.getTodayString(),
+                        isCurrentUser: true
+                    });
+                    this.leaderboard[boardKey].sort((a, b) => b.score - a.score);
+                    this.renderHighScoreBanner();
+                    this.renderInlineLeaderboard();
+                }
+            },
+
+            /**
+             * Render the scrolling top High-Scorers Banner
+             */
+            renderHighScoreBanner() {
+                const track = document.getElementById('ticker-track');
+                if (!track) return;
+
+                const dailyTop = this.leaderboard.daily.slice(0, 5).map((e, i) => ({ ...e, tag: 'DAILY', rank: i + 1 }));
+                const allTop = this.leaderboard.allAccess.slice(0, 3).map((e, i) => ({ ...e, tag: 'ALL ACCESS', rank: i + 1 }));
+                const combined = [...dailyTop, ...allTop];
+
+                const itemsHTML = combined.map(entry => {
+                    const clef = entry.rank === 1 ? '𝄞' : entry.rank === 2 ? '𝄢' : '♪';
+                    return `
+                        <span class="inline-flex items-center gap-2 mx-5">
+                            <span class="text-purple-400 font-bold">${clef} #${entry.rank}</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-950 border border-purple-500/40 text-purple-300">${entry.tag}</span>
+                            <strong class="text-amber-300">${entry.handle}</strong>
+                            <span class="text-emerald-300 font-bold">${entry.score} PTS</span>
+                            <span class="text-purple-300">(★${entry.lowKeys})</span>
+                            <span class="text-stone-500 text-[10px]">${entry.college}</span>
+                        </span>
+                        <span class="text-stone-600">•</span>
+                    `;
+                }).join('');
+
+                // Duplicate once for seamless infinite CSS marquee loop
+                track.innerHTML = itemsHTML + itemsHTML;
+            },
+
+            /**
+             * Render embedded Top 5 Daily Leaders on the Menu screen
+             */
+            renderInlineLeaderboard() {
+                const container = document.getElementById('inline-leaderboard-list');
+                if (!container) return;
+
+                const topFive = this.leaderboard.daily.slice(0, 5);
+                container.innerHTML = topFive.map((entry, idx) => this.createLeaderboardRowHTML(entry, idx)).join('');
+            },
+
+            createLeaderboardRowHTML(entry, idx) {
+                const rankIcon = idx === 0 ? '𝄞' : idx === 1 ? '𝄢' : idx === 2 ? '♫' : '♪';
+                const highlight = entry.isCurrentUser
+                    ? 'border-purple-400 bg-purple-950/50'
+                    : idx === 0
+                        ? 'border-amber-400/60 bg-[#231c17]/90'
+                        : 'border-[#3e3128] bg-[#161210]/85';
+
+                return `
+                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border ${highlight}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="font-pixel text-xs w-8 text-center ${idx === 0 ? 'text-amber-300' : 'text-purple-300'}">${rankIcon}${idx + 1}</span>
+                            <div class="min-w-0">
+                                <div class="font-mono-retro text-xs sm:text-sm font-bold text-amber-200 truncate">
+                                    ${entry.handle} ${entry.isCurrentUser ? '<span class="text-[10px] text-emerald-400">(YOU)</span>' : ''}
+                                </div>
+                                <div class="font-mono-retro text-[10px] text-stone-400 truncate">${entry.college}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="font-mono-retro text-xs text-purple-300">★ ${entry.lowKeys}</span>
+                            <span class="font-pixel text-xs text-emerald-300">${entry.score}</span>
+                        </div>
+                    </div>
+                `;
+            },
+
+            openLeaderboard() {
+                document.getElementById('leaderboard-modal').classList.remove('hidden');
+                this.renderLeaderboard();
+            },
+
+            closeLeaderboard() {
+                document.getElementById('leaderboard-modal').classList.add('hidden');
+            },
+
+            switchLeaderboardTab(tab) {
+                this.leaderboardTab = tab;
+                const dailyBtn = document.getElementById('tab-lb-daily');
+                const allBtn = document.getElementById('tab-lb-all');
+
+                if (tab === 'daily') {
+                    dailyBtn.className = 'px-4 py-2 font-mono-retro text-xs font-bold rounded-t-lg border-t-2 border-x-2 border-purple-500 bg-[#231d19] text-purple-300';
+                    allBtn.className = 'px-4 py-2 font-mono-retro text-xs font-bold rounded-t-lg border-t-2 border-x-2 border-transparent text-stone-400 hover:text-amber-300';
+                } else {
+                    allBtn.className = 'px-4 py-2 font-mono-retro text-xs font-bold rounded-t-lg border-t-2 border-x-2 border-amber-400 bg-[#231d19] text-amber-300';
+                    dailyBtn.className = 'px-4 py-2 font-mono-retro text-xs font-bold rounded-t-lg border-t-2 border-x-2 border-transparent text-stone-400 hover:text-purple-300';
+                }
+                this.renderLeaderboard();
+            },
+
+            renderLeaderboard() {
+                const listEl = document.getElementById('leaderboard-list');
+                if (!listEl) return;
+                const entries = this.leaderboard[this.leaderboardTab] || [];
+                if (entries.length === 0) {
+                    listEl.innerHTML = `<p class="text-center font-mono-retro text-xs text-stone-400 py-8">No scores recorded yet. Be the first to strike the Carillon!</p>`;
+                    return;
+                }
+                listEl.innerHTML = entries.map((entry, idx) => this.createLeaderboardRowHTML(entry, idx)).join('');
+            }
+        };
+
+        // Boot Carillon once DOM & resources are loaded
+        window.onload = function () {
+            app.init();
+        };
+    </script>
+</body>
+</html>
