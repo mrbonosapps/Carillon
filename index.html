@@ -621,9 +621,10 @@
                             <input
                                 id="vs-join-code-input"
                                 type="text"
-                                maxlength="12"
-                                placeholder="Enter code e.g. ART-01-482"
-                                class="flex-1 px-3 py-2 rounded-lg bg-[#100d0b] border border-[#493b31] focus:border-purple-500 focus:outline-none font-mono-retro text-xs uppercase text-amber-100 placeholder-stone-500"
+                                inputmode="numeric"
+                                maxlength="4"
+                                placeholder="4-digit code e.g. 4829"
+                                class="flex-1 px-3 py-2 rounded-lg bg-[#100d0b] border border-[#493b31] focus:border-purple-500 focus:outline-none font-mono-retro text-xs tracking-widest text-amber-100 placeholder-stone-500"
                             />
                             <button type="submit" class="btn-chassis px-3.5 py-2 font-pixel text-[9px] text-emerald-300 whitespace-nowrap">
                                 JOIN ROOM
@@ -3600,13 +3601,31 @@
                 ];
             },
 
+            getAllVersusTopics() {
+                const types = ['artist', 'genre', 'era', 'studio'];
+                const all = [];
+                types.forEach(type => {
+                    this.getVersusTopicsForType(type).forEach(t => {
+                        all.push({ type, id: t.id, label: t.label });
+                    });
+                });
+                return all;
+            },
+
             generateVersusRoomCode() {
-                const typePrefix = { artist: 'ART', genre: 'GEN', era: 'ERA', studio: 'STU' }[this.versusConfig.type] || 'MIX';
-                const topics = this.getVersusTopicsForType(this.versusConfig.type);
-                const found = topics.find(t => t.id === this.versusConfig.topic) || topics[0];
-                const topicCode = found ? found.code : 'MIX';
-                const seedDigits = String(Math.floor(100 + Math.random() * 899));
-                this.versusConfig.roomCode = `${typePrefix}-${topicCode}-${seedDigits}`;
+                const allTopics = this.getAllVersusTopics();
+                const total = allTopics.length;
+                let topicIndex = allTopics.findIndex(
+                    t => t.type === this.versusConfig.type && t.id === this.versusConfig.topic
+                );
+                if (topicIndex < 0) topicIndex = 0;
+
+                // Encode both the selected challenge topic and a random shuffle seed into a 4-digit number (1000-9999)
+                const minMultiplier = Math.ceil(1000 / total);
+                const maxMultiplier = Math.floor((9999 - (total - 1)) / total);
+                const multiplier = minMultiplier + Math.floor(Math.random() * (maxMultiplier - minMultiplier + 1));
+                const codeNum = (multiplier * total) + topicIndex;
+                this.versusConfig.roomCode = String(codeNum).padStart(4, '0');
             },
 
             copyChallengeCode() {
@@ -3703,33 +3722,21 @@
             joinChallengeCode(event) {
                 event.preventDefault();
                 const input = document.getElementById('vs-join-code-input');
-                const raw = (input ? input.value : '').trim().toUpperCase();
-                const parts = raw.split('-');
-                if (parts.length !== 3) {
-                    this.showToast('Invalid Room Code format. Use e.g. ART-TSW-482.', 'error');
+                const raw = (input ? input.value : '').trim();
+                if (!/^\d{4}$/.test(raw)) {
+                    this.showToast('Please enter a 4-digit number code (e.g. 4829).', 'error');
                     return;
                 }
 
-                const [typePrefix, topicCode, seedDigits] = parts;
-                const typeMap = { ART: 'artist', GEN: 'genre', ERA: 'era', STU: 'studio' };
-                const resolvedType = typeMap[typePrefix];
-                if (!resolvedType) {
-                    this.showToast('Unrecognized Room Code prefix.', 'error');
-                    return;
-                }
+                const codeNum = parseInt(raw, 10);
+                const allTopics = this.getAllVersusTopics();
+                const matched = allTopics[codeNum % allTopics.length];
 
-                const topics = this.getVersusTopicsForType(resolvedType);
-                const matchedTopic = topics.find(t => t.code === topicCode);
-                if (!matchedTopic) {
-                    this.showToast('Room Code topic not found. Check the code and try again.', 'error');
-                    return;
-                }
-
-                this.versusConfig.type = resolvedType;
-                this.versusConfig.topic = matchedTopic.id;
+                this.versusConfig.type = matched.type;
+                this.versusConfig.topic = matched.id;
                 this.versusConfig.roomCode = raw;
                 this.renderVersusSetupUI();
-                this.showToast(`Joined Room ${raw} (${matchedTopic.label})!`, 'purple');
+                this.showToast(`Joined Room ${raw} (${matched.label})!`, 'purple');
                 this.startVersusDuel(true);
             },
 
