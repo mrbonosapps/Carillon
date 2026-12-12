@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CARILLON — Retro Analogue Music Trivia</title>
+    <title>CARILLON - Retro Analogue Music Trivia</title>
     <!-- Tailwind CSS for responsive layout utilities -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Tone.js for synthesized retro analogue Carillon bell chimes -->
